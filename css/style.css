@@ -1,599 +1,1113 @@
-/* =========================================================
-   css/style.css
-   Tampilan bersama untuk semua halaman: login, absen,
-   riwayat, dan dashboard.
 
-   Cara membaca file ini:
-   1. BAGIAN 1 = daftar warna
-   2. BAGIAN 2 = aturan dasar
-   3. BAGIAN 3 = pidahkan halaman tertentu
-   4. BAGIAN 4 = hp/kecil layar
-   ========================================================= */
+/* Reisya: warna, layout, tombol dan responsivitas.
+   Satu CSS untuk index, absen, riwayat, dan dashboard.
+   Redesign hanya pada form login sebelah kanan.
+   Tidak menyentuh logika Firebase. */
 
 
-/* 1. WARNA
-   Hanya tiga warna utama: cream, navy, dan abu-abu.
-   Nama warna ditulis dalam bahasa Indonesia supaya mudah diingat. */
+/* ========== 1. VARIABEL WARNA ========== */
+
 :root {
-  --cream: #f7f3ea;        /* latar halaman */
-  --cream-putih: #fffdf8;  /* warna kartu, lebih terang dari cream */
-  --navy: #162a47;         /* warna utama: judul dan tombol */
-  --navy-muda: #24436b;    /* navy lebih lembut untuk hover */
-  --abu: #6b7280;          /* teks pelengkap */
-  --abu-muda: #e7e3da;     /* garis dan area abu */
-  --garis: #d9d4c9;        /* garis tipis antar bagian */
-  --teks: #1f2937;         /* teks biasa */
-  --font: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --ink: #123c38;
+  --paper: #edece3;
+  --surface: #f6f4eb;
+  --accent: #28685c;
+  --muted: #52645b;
+  --line: #cbd1c3;
+  --gold: #f0b66f;
+  --sage: #dce7d9;
+  --sand: #efe1ca;
+  --cream: #f1e9da;
+  --mint: #b9d5bc;
+  --danger: #9e3535;
+  --radius: 18px;
 }
 
 
-/* 2. ATURAN DASAR
-   Diterapkan ke semua halaman. */
+/* ========== 2. DASAR ========== */
+
 * {
-  box-sizing: border-box; /* padding tidak menambah lebar elemen */
+  box-sizing: border-box;
 }
 
-html,
-body {
-  margin: 0;
-  min-height: 100%;
-}
-
-body {
-  font-family: var(--font);
-  color: var(--teks);
-  background: var(--cream);
-  line-height: 1.5;
-}
-
-/* Atribut hidden dipakai js/presensi.js saat halaman masih memuat. */
 [hidden] {
   display: none !important;
 }
 
-h1, h2, h3, p {
-  margin-top: 0;
+body {
+  margin: 0;
+  min-height: 100vh;
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
 }
 
-a {
-  color: var(--navy);
+h1, h2, p, ul {
+  margin: 0 0 14px;
 }
 
-/* Kotak huruf "A" di sebelah tulisan Absensi PKL. */
-.logo {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: var(--navy);
-  color: var(--cream-putih);
-  font-size: 1.25rem;
-  font-weight: 800;
+h1, h2 {
+  line-height: 1.12;
+  letter-spacing: -1px;
 }
 
-.merek {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--navy);
+h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  font-weight: 720;
+}
+
+h2 {
+  font-size: clamp(22px, 3vw, 32px);
   font-weight: 700;
-  text-decoration: none;
 }
 
-/* Teks kecil abu-abu. */
+p {
+  color: var(--muted);
+}
+
+button, input {
+  font: inherit;
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid #a36b22;
+  outline-offset: 3px;
+}
+
 .sub {
-  margin: 0 0 4px;
-  color: var(--abu);
-  font-size: 0.95rem;
+  color: var(--muted);
 }
 
 .kecil {
-  margin: 16px 0 0;
-  color: var(--abu);
-  font-size: 0.85rem;
-  text-align: center;
-}
-
-/* Tempat pesan "berhasil" atau "gagal". */
-.pesan {
-  min-height: 1.4em;
-  margin: 12px 0 0;
-  color: var(--navy);
-  font-size: 0.9rem;
-  text-align: center;
-}
-
-.pesan.error {
-  font-weight: 700;
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 
-/* 3. FORM
-   Dipakai di login dan kolom keterangan izin/sakit. */
+/* ========== 3. MEREK DAN LOGO ========== */
+
+.merek {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 22px;
+  font-weight: 760;
+  letter-spacing: -.8px;
+}
+
+.logo {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* Titik emas pada logo */
+
+.logo::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+
+/* ========== 4. TOMBOL ========== */
+
+.tombol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 12px 18px;
+  border: 1px solid var(--ink);
+  border-radius: 11px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s, color .2s, transform .2s;
+}
+
+.tombol:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.tombol:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+.tombol:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.tombol.besar {
+  min-height: 58px;
+  font-size: 18px;
+  border-radius: 14px;
+}
+
+.tombol.garis {
+  background: transparent;
+  color: var(--ink);
+}
+
+.tombol.garis:hover {
+  background: #dbe3d7;
+  border-color: var(--ink);
+}
+
+.tombol.teks {
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tombol.teks:hover {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink);
+}
+
+a.teks {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  color: var(--accent);
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+
+a.teks:hover {
+  color: var(--ink);
+}
+
+
+/* ========== 5. FORM ========== */
+
 label {
   display: block;
   margin: 16px 0 6px;
-  color: var(--navy);
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+form label:first-child {
+  margin-top: 0;
 }
 
 input {
   width: 100%;
+  min-width: 0;
+  min-height: 48px;
   padding: 12px 14px;
-  border: 1.5px solid var(--garis);
-  border-radius: 10px;
+  border: 1px solid #8fa293;
+  border-radius: 12px;
+  background: #faf9f2;
+  color: var(--ink);
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+input::placeholder {
+  color: #6b7c72;
+}
+
+input:hover {
+  border-color: var(--accent);
+}
+
+input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
   background: #fff;
-  color: var(--teks);
-  font: inherit;
-  font-size: 1rem;
+  box-shadow: 0 0 0 4px rgba(40, 104, 92, .16);
 }
 
-input:focus,
-button:focus-visible,
-a:focus-visible {
-  outline: 3px solid rgba(36, 67, 107, 0.2);
-  outline-offset: 2px;
-  border-color: var(--navy-muda);
-}
+/* Kolom password */
 
-/* Kotak password dan tombol "Lihat" di dalamnya. */
-.pw,
-.baris-sandi {
+.pw {
   position: relative;
 }
 
-.pw input,
-.baris-sandi input {
-  padding-right: 88px;
+.pw input {
+  padding-right: 84px;
 }
 
-.pw button,
-.baris-sandi button {
+.pw button {
   position: absolute;
-  top: 50%;
-  right: 6px;
-  transform: translateY(-50%);
-  padding: 8px 10px;
+  top: 5px;
+  right: 5px;
+  bottom: 5px;
+  padding: 0 14px;
   border: 0;
   border-radius: 8px;
-  background: none;
-  color: var(--navy);
-  font: inherit;
-  font-weight: 700;
-}
-
-
-/* 4. TOMBOL
-   .utama = tombol utama, .garis = tombol kedua, .teks = tautan/button ringan.
-   Semua memakai navy dan cream agar seragam. */
-button {
-  font: inherit;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 650;
   cursor: pointer;
+}
+
+.pw button:hover {
+  background: #dbe3d7;
+  color: var(--ink);
+}
+
+/* Pesan berhasil atau gagal */
+
+.pesan {
+  min-height: 24px;
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.pesan:not(:empty) {
+  padding: 10px 14px;
   border-radius: 10px;
-  transition: transform 0.15s, background 0.2s, color 0.2s;
+  background: #e6ebe2;
 }
 
-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.pesan.salah,
+.pesan.error,
+.pesan.gagal,
+.pesan.bad {
+  color: var(--danger);
+  background: #f3dcd7;
 }
 
-button:not(:disabled):hover {
-  transform: translateY(-1px);
-}
-
-button:not(:disabled):active {
-  transform: scale(0.98);
-}
-
-.tombol,
-.utama,
-.garis {
-  width: 100%;
-  padding: 13px 16px;
-  border: 1.5px solid var(--navy);
-  font-weight: 700;
-}
-
-.utama,
-.tombol.utama {
-  margin-top: 20px;
-  background: var(--navy);
-  color: var(--cream-putih);
-}
-
-.utama:hover:not(:disabled),
-.tombol.utama:hover:not(:disabled) {
-  background: var(--navy-muda);
-  border-color: var(--navy-muda);
-}
-
-.garis,
-.tombol.garis {
-  margin-top: 10px;
-  background: var(--cream-putih);
-  color: var(--navy);
-}
-
-.garis:hover:not(:disabled),
-.tombol.garis:hover:not(:disabled) {
-  background: var(--abu-muda);
-}
-
-.besar {
-  padding: 18px;
-  font-size: 1.1rem;
-}
-
-/* Tautan atau tombol yang tampil seperti tulisan biasa. */
-a.teks {
-  display: inline-block;
-  margin-top: 20px;
-  color: var(--abu);
-  font-weight: 600;
-}
-
-button.teks,
-.tombol.teks {
-  display: block;
-  width: auto;
-  margin: 20px auto 0;
-  padding: 8px 12px;
-  border: 0;
-  background: none;
-  color: var(--abu);
-  font-weight: 600;
-  text-decoration: underline;
-}
-
-/* Dua tombol sejajar: Izin dan Sakit. */
-.dua-tombol {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.dua-tombol .tombol,
-.dua-tombol .garis {
-  margin-top: 0;
+.pesan.ok,
+.pesan.sukses,
+.pesan.berhasil {
+  color: #1d5a45;
+  background: var(--sage);
 }
 
 
-/* 5. KARTU
-   Semua isi halaman diletakkan di dalam kartu cream. */
-.layar {
-  width: 100%;
-  max-width: 420px;
-  margin: 32px auto;
-}
-
-.layar.lebar {
-  max-width: 720px;
-}
+/* ========== 6. KARTU DAN JAM ========== */
 
 .kartu {
-  width: 100%;
-  padding: 32px 28px;
-  border: 1px solid var(--garis);
-  border-radius: 18px;
-  background: var(--cream-putih);
-  box-shadow: 0 18px 40px rgba(22, 42, 71, 0.07);
-  animation: muncul 0.35s ease;
+  padding: 32px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  animation: masuk .4s ease both;
+}
+
+.kartu > .sub:first-child {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--accent);
 }
 
 .kartu h1 {
-  margin: 0 0 6px;
-  color: var(--navy);
-  font-size: 1.7rem;
+  margin-bottom: 6px;
+  font-size: clamp(26px, 6vw, 34px);
+  letter-spacing: -.8px;
 }
 
 .kartu h2 {
-  margin: 28px 0 10px;
-  color: var(--navy);
-  font-size: 1rem;
+  margin-top: 28px;
+  font-size: 20px;
+  letter-spacing: -.3px;
+}
+
+.jam {
+  color: var(--ink);
+  font-size: 44px;
+  font-weight: 720;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.layar .jam {
+  margin: 14px 0;
+  padding: 16px 20px;
+  text-align: center;
+  background: var(--sage);
+  border: 1px solid var(--line);
+  border-radius: 14px;
 }
 
 
-/* 6. HEADER HALAMAN DALAM
-   Dipakai absen.html, riwayat.html, dan dashboard.html. */
-.atas {
-  width: 100%;
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 24px 20px 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
+/* ========== 7. STATUS ABSENSI ========== */
 
-.menu {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.menu a {
-  padding: 8px 12px;
-  border: 1px solid transparent;
+.badge {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 4px 14px;
   border-radius: 999px;
-  color: var(--navy);
-  font-size: 0.9rem;
+  background: #dce2d7;
+  color: var(--ink);
+  font-size: 13px;
   font-weight: 700;
-  text-decoration: none;
 }
 
-.menu a:hover {
-  border-color: var(--garis);
-  background: var(--cream-putih);
+.badge.belum {
+  background: #dce2d7;
+  color: var(--muted);
+}
+
+.badge.hadir,
+.badge.selesai,
+.badge.pulang {
+  background: var(--sage);
+  color: #1d5a45;
+}
+
+.badge.terlambat,
+.badge.izin {
+  background: var(--sand);
+  color: #7a4d12;
+}
+
+.badge.sakit,
+.badge.alfa {
+  background: #f3dcd7;
+  color: var(--danger);
 }
 
 
-/* 7. HALAMAN LOGIN (index.html)
-   Kiri navy berisi jam dan penjelasan, kanan cream berisi form. */
+/* ========== 8. HALAMAN LOGIN ========== */
+
 .halaman {
-  min-height: 100vh;
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: 1.1fr 1fr;
+  min-height: 100vh;
+  background: var(--paper);
 }
+
+
+/* =============================================
+   PANEL KIRI
+   DESAIN ASLI DIPERTAHANKAN
+   ============================================= */
 
 .sampul {
-  padding: 48px clamp(24px, 6vw, 80px);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 40px;
-  background: var(--navy);
-  color: var(--cream-putih);
+  gap: 48px;
+  padding: 48px 56px;
+  background: var(--ink);
+  color: var(--cream);
 }
 
-.sampul .merek,
-.sampul h1 {
-  color: var(--cream-putih);
+/* Dekorasi background asli */
+
+.sampul::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 480px;
+  height: 480px;
+  right: -40px;
+  bottom: -60px;
+
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 12A20 20 0 1 0 52 32' fill='none' stroke='%23f1e9da' stroke-opacity='.12' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='m22 31 8 8 16-17' fill='none' stroke='%23b9d5bc' stroke-opacity='.20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='47' cy='15' r='1.7' fill='%23f0b66f' fill-opacity='.85'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.sampul p {
+  color: #c9d9cb;
+}
+
+.sampul .merek {
+  font-size: 20px;
 }
 
 .sampul .logo {
-  background: var(--cream-putih);
-  color: var(--navy);
-}
-
-.sampul .sub {
-  color: rgba(255, 253, 248, 0.75);
-}
-
-.sampul h1 {
-  max-width: 20ch;
-  margin-bottom: 12px;
-  font-size: clamp(1.5rem, 3vw, 2.15rem);
-  line-height: 1.25;
+  background: var(--cream);
+  color: var(--ink);
 }
 
 .sampul .isi {
-  max-width: 48ch;
+  max-width: 440px;
 }
+
+/* Jam dan tanggal */
+
+.sampul .jam-besar {
+  margin: 0 0 4px;
+  color: var(--cream);
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -2px;
+}
+
+.sampul .tanggal-besar {
+  margin: 0 0 36px;
+  font-size: 15px;
+  color: var(--mint);
+}
+
+.sampul h1 {
+  max-width: 18ch;
+  margin: 0 0 16px;
+  color: #f6f4eb;
+  font-size: clamp(30px, 3.2vw, 44px);
+  line-height: 1.15;
+}
+
+.sampul .sub {
+  max-width: 38ch;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Informasi peran pengguna */
 
 .peran {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(255, 253, 248, 0.25);
+  gap: 24px;
+}
+
+.peran div {
+  display: grid;
+  gap: 2px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(241, 233, 218, .22);
 }
 
 .peran strong {
-  display: block;
-  margin-bottom: 2px;
+  font-size: 15px;
+  color: var(--cream);
 }
 
 .peran span {
-  color: rgba(255, 253, 248, 0.72);
-  font-size: 0.9rem;
+  font-size: 13px;
+  color: var(--mint);
 }
+
+
+/* =============================================
+   PANEL KANAN - REDESIGN UI/UX
+   Bagian yang diperbarui oleh Reisya
+   ============================================= */
+
+
+/* 1. Posisi kartu login */
 
 .masuk {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32px 24px;
+  min-width: 0;
+  padding: 48px 32px;
 }
+
+
+/* 2. Kartu login baru */
 
 .masuk .kartu {
-  max-width: 380px;
+  width: 100%;
+  min-width: 0;
+  max-width: 460px;
+  padding: 36px;
+
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+
+  box-shadow:
+    0 12px 40px rgba(18, 60, 56, .07),
+    0 2px 6px rgba(18, 60, 56, .03);
 }
 
-.masuk .kartu h2 {
-  margin-bottom: 4px;
-  font-size: 1.6rem;
+
+/* 3. Ikon gembok di atas judul Masuk */
+
+.masuk .kartu::before {
+  content: "";
+  display: block;
+
+  width: 56px;
+  height: 56px;
+  margin-bottom: 20px;
+
+  border-radius: 16px;
+  background-color: var(--sage);
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2328685c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10' width='14' height='11' rx='3'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3M12 14v3'/%3E%3C/svg%3E");
+
+  background-size: 29px;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  pointer-events: none;
 }
 
 
-/* 8. JAM, STATUS, DAN RINGKASAN */
-.jam {
-  margin: 4px 0 12px;
-  color: var(--navy);
-  font-size: 3rem;
+/* 4. Judul dan deskripsi login */
+
+.masuk h2 {
+  margin: 0 0 8px;
+
+  color: var(--ink);
+  font-size: clamp(28px, 3vw, 34px);
   font-weight: 800;
-  font-variant-numeric: tabular-nums; /* angka tidak bergeser saat berubah */
-  letter-spacing: -0.03em;
+  line-height: 1.2;
+  letter-spacing: -1.2px;
 }
 
-.jam-besar {
-  margin: 0;
-  color: var(--cream-putih);
-  font-size: clamp(3.5rem, 10vw, 7rem);
-  line-height: 1;
+.masuk .sub {
+  margin: 0 0 24px;
+
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.7;
 }
 
-.tanggal-besar {
-  margin: 8px 0 28px;
-  font-size: 1.1rem;
+
+/* 5. Susunan form login */
+
+.masuk #form-login {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.badge {
-  display: inline-block;
-  margin-bottom: 6px;
-  padding: 6px 14px;
-  border: 1.5px solid var(--navy);
-  border-radius: 999px;
-  background: var(--cream-putih);
-  color: var(--navy);
-  font-size: 0.85rem;
+.masuk label {
+  margin: 10px 0 2px;
+
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.masuk #form-login label:first-child {
+  margin-top: 0;
+}
+
+
+/* 6. Desain kolom input */
+
+.masuk input {
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+
+  background-color: #faf9f5;
+  color: var(--ink);
+
+  border: 1px solid #a9b9aa;
+  border-radius: 12px;
+
+  font-size: 16px;
+  font-weight: 400;
+
+  transition:
+    background-color .2s,
+    border-color .2s,
+    box-shadow .2s;
+}
+
+.masuk input::placeholder {
+  color: #6b7c72;
+  font-size: 14px;
+}
+
+.masuk input:hover {
+  border-color: var(--accent);
+}
+
+.masuk input:focus {
+  background-color: #ffffff;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(40, 104, 92, .12);
+}
+
+
+/* 7. Ikon email */
+
+.masuk #email {
+  padding-left: 44px;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360796d' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='m3 7 9 6 9-6'/%3E%3C/svg%3E");
+
+  background-size: 19px;
+  background-position: 14px center;
+  background-repeat: no-repeat;
+}
+
+
+/* 8. Ikon password */
+
+.masuk #password {
+  padding-left: 44px;
+  padding-right: 100px;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360796d' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10' width='14' height='11' rx='3'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E");
+
+  background-size: 19px;
+  background-position: 14px center;
+  background-repeat: no-repeat;
+}
+
+
+/* 9. Tombol lihat password */
+
+.masuk .pw {
+  position: relative;
+  width: 100%;
+}
+
+.masuk .pw #lihat {
+  position: absolute;
+
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+
+  min-width: 64px;
+  min-height: 46px;
+  padding: 0 10px;
+
+  background: transparent;
+  color: var(--accent);
+
+  border: 0;
+  border-radius: 8px;
+
+  font-size: 12px;
   font-weight: 700;
-  text-transform: capitalize;
+
+  cursor: pointer;
+
+  transition: background-color .2s;
 }
 
-/* Bentuk garis beda-beda supaya status mudah dibedakan tanpa warna baru. */
-.badge.hadir,
-.badge.selesai {
-  background: var(--navy);
-  color: var(--cream-putih);
+.masuk .pw #lihat:hover:not(:disabled) {
+  background-color: var(--sage);
+  color: var(--ink);
 }
 
-.badge.terlambat {
-  border-style: dashed;
+
+/* 10. Tombol Masuk */
+
+/* Aturan tombol form asli tetap tersedia */
+
+form .tombol {
+  width: 100%;
+  margin-top: 22px;
+  box-shadow: 0 8px 16px -8px rgba(18, 60, 56, .5);
 }
 
-.badge.belum {
-  border-style: dashed;
-  color: var(--abu);
+/* Desain baru khusus tombol login */
+
+.masuk #tombol-masuk {
+  position: relative;
+
+  width: 100%;
+  min-height: 54px;
+  margin-top: 16px;
+  padding: 14px 42px;
+
+  background: var(--ink);
+  color: #ffffff;
+
+  border: 1px solid var(--ink);
+  border-radius: 12px;
+
+  font-size: 15px;
+  font-weight: 700;
+
+  box-shadow: 0 5px 15px rgba(18, 60, 56, .18);
+
+  transition:
+    background-color .2s,
+    border-color .2s,
+    transform .2s,
+    box-shadow .2s;
 }
 
-.badge.izin,
-.badge.sakit {
-  border-style: dotted;
-  background: var(--abu-muda);
+
+/* Ikon panah di tombol Masuk */
+
+.masuk #tombol-masuk::after {
+  content: "";
+  position: absolute;
+
+  right: 18px;
+  top: 50%;
+
+  width: 19px;
+  height: 19px;
+
+  transform: translateY(-50%);
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16m-6-6 6 6-6 6'/%3E%3C/svg%3E");
+
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  pointer-events: none;
+  transition: right .2s;
 }
+
+.masuk #tombol-masuk:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+
+  box-shadow: 0 7px 18px rgba(18, 60, 56, .22);
+}
+
+.masuk #tombol-masuk:hover:not(:disabled)::after {
+  right: 14px;
+}
+
+.masuk #tombol-masuk:disabled {
+  background: var(--ink);
+  border-color: var(--ink);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+
+/* 11. Pesan login */
+
+.masuk .pesan {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+
+/* 12. Teks lupa password */
+
+.masuk .kecil {
+  margin-top: 16px;
+  padding-top: 18px;
+
+  border-top: 1px solid var(--line);
+
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+
+  text-align: center;
+  line-height: 1.7;
+}
+
+
+/* =============================================
+   9. HALAMAN DALAM
+   DESAIN ASLI DIPERTAHANKAN
+   ============================================= */
+
+.atas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 18px 24px;
+}
+
+.atas .merek {
+  margin-right: auto;
+}
+
+.menu {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #dce2d7;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.menu::-webkit-scrollbar {
+  display: none;
+}
+
+.menu a {
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: none;
+  transition: background .2s, color .2s;
+}
+
+.menu a:hover {
+  background: #cfd8cb;
+}
+
+.menu a[aria-current="page"],
+.menu a.aktif {
+  background: var(--ink);
+  color: #fff;
+}
+
+.layar {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 16px 48px;
+}
+
+.layar.lebar {
+  max-width: 880px;
+}
+
+
+/* Tombol halaman dalam */
+
+.layar:not(.lebar) .kartu > .tombol:not(.teks) {
+  width: 100%;
+}
+
+.layar .kartu > .tombol {
+  margin-top: 10px;
+}
+
+.layar .kartu > .tombol.teks {
+  margin-top: 18px;
+}
+
+.layar .kartu > .tombol.besar {
+  margin-top: 4px;
+}
+
+.dua-tombol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.dua-tombol .tombol {
+  width: 100%;
+}
+
+
+/* Ringkasan dashboard */
 
 .ringkasan {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
-  margin: 20px 0;
+  margin: 24px 0 8px;
 }
 
 .ringkasan div {
-  padding: 16px;
-  border: 1px solid var(--garis);
-  border-radius: 12px;
-  background: var(--cream);
+  display: grid;
+  gap: 4px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.ringkasan div:nth-child(2) {
+  background: var(--sage);
+}
+
+.ringkasan div:nth-child(3) {
+  background: var(--sand);
 }
 
 .ringkasan span {
-  display: block;
-  color: var(--abu);
-  font-size: 0.85rem;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .ringkasan strong {
-  display: block;
-  margin-top: 4px;
-  color: var(--navy);
-  font-size: 1.4rem;
+  font-size: 44px;
+  line-height: 1.2;
+  font-weight: 650;
 }
 
 
-/* 9. RIWAYAT */
+/* Daftar riwayat kehadiran */
+
 .riwayat {
-  margin: 0;
+  margin: 6px 0 18px;
   padding: 0;
   list-style: none;
 }
 
 .riwayat li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 4px;
-  border-bottom: 1px solid var(--garis);
-  font-size: 0.92rem;
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
-.riwayat li:hover {
-  background: var(--cream);
+.riwayat li:last-child {
+  border-bottom: 0;
 }
 
-.riwayat .kosong {
-  justify-content: center;
-  color: var(--abu);
-}
-
-.tag {
-  padding: 3px 10px;
-  border: 1.5px solid var(--navy);
-  border-radius: 999px;
-  color: var(--navy);
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: capitalize;
-  white-space: nowrap;
-}
-
-.tag.hadir,
-.tag.selesai {
-  background: var(--navy);
-  color: var(--cream-putih);
-}
-
-.tag.belum,
-.tag.terlambat {
-  border-style: dashed;
-}
-
-.tag.izin,
-.tag.sakit {
-  border-style: dotted;
-  background: var(--abu-muda);
+.riwayat li span {
+  color: var(--muted);
 }
 
 
-/* 10. ANIMASI SEDERHANA */
-@keyframes muncul {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: none; }
-}
+/* ========== 10. ANIMASI RINGAN ========== */
 
-/* Jika pengguna mematikan animasi, tampilan tetap rapi. */
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
+@keyframes masuk {
+
+  from {
+    opacity: .35;
+    transform: translateY(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
 
-/* 11. LAYAR KECIL / HP */
-@media (max-width: 820px) {
-  .halaman {
-    grid-template-columns: 1fr;
-  }
+/* ========== 11. RESPONSIF ========== */
 
-  .sampul {
-    padding: 28px 24px;
-    gap: 24px;
-  }
 
-  .sampul .jam-besar {
-    font-size: 3.5rem;
-  }
+/* Tampilan tablet */
+
+@media (max-width: 900px) {
 
   .peran {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 0;
   }
 
+  .peran div {
+    padding: 12px 0;
+  }
+
+  /* Penyesuaian form kanan */
+
   .masuk {
-    padding: 24px 20px 40px;
+    padding: 32px 20px;
+  }
+
+  .masuk .kartu {
+    padding: 24px;
   }
 }
 
-@media (max-width: 480px) {
+
+/* Tampilan handphone */
+
+@media (max-width: 720px) {
+
+  .halaman {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  /* Panel kiri tetap menggunakan desain asli */
+
+  .sampul {
+    gap: 20px;
+    padding: 24px 20px 28px;
+  }
+
+  .sampul .sub,
+  .peran {
+    display: none;
+  }
+
+  .sampul .jam-besar {
+    font-size: 40px;
+  }
+
+  .sampul .tanggal-besar {
+    margin-bottom: 18px;
+  }
+
+  .sampul h1 {
+    font-size: 28px;
+  }
+
+  .sampul::before {
+    width: 300px;
+    height: 300px;
+    right: -30px;
+    bottom: -70px;
+  }
+
+
+  /* Form login kanan yang baru */
+
+  .masuk {
+    padding: 28px 20px 40px;
+  }
+
+  .masuk .kartu {
+    max-width: 460px;
+    padding: 26px;
+    border-radius: 20px;
+  }
+
+  .masuk h2 {
+    font-size: 28px;
+  }
+
+  .masuk .kartu::before {
+    width: 50px;
+    height: 50px;
+    background-size: 26px;
+    margin-bottom: 18px;
+  }
+
+
+  /* Halaman dalam tetap seperti sebelumnya */
+
+  .kartu {
+    padding: 22px;
+  }
+
   .atas {
-    flex-direction: column;
-    align-items: flex-start;
+    padding: 14px 16px;
+  }
+
+  .merek {
+    font-size: 19px;
   }
 
   .menu {
@@ -601,19 +1115,210 @@ button.teks,
   }
 
   .layar {
-    margin: 20px auto;
+    padding: 8px 12px 40px;
   }
 
-  .kartu {
-    padding: 24px 20px;
+  .ringkasan {
+    grid-template-columns: 1fr;
+  }
+
+  .ringkasan div {
+    padding: 18px;
+  }
+}
+
+
+/* Tampilan HP kecil */
+
+@media (max-width: 360px) {
+
+  .menu a {
+    padding: 0 10px;
+    font-size: 14px;
   }
 
   .jam {
-    font-size: 2.6rem;
+    font-size: 36px;
   }
 
-  .dua-tombol,
-  .ringkasan {
-    grid-template-columns: 1fr;
+  .dua-tombol {
+    gap: 8px;
+  }
+
+  .masuk {
+    padding: 20px 12px 32px;
+  }
+
+  .masuk .kartu {
+    padding: 18px;
+  }
+
+  .masuk #password {
+    padding-right: 88px;
+  }
+
+  .masuk #email,
+  .masuk #password {
+    padding-left: 38px;
+    background-position: 11px center;
+  }
+
+  .masuk .pw #lihat {
+    min-width: 58px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+}
+
+
+/* ========== 12. KENYAMANAN GERAK ========== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* =============================================
+   END OF CSS
+   UI/UX DESIGN - REISYA
+   ============================================= */
+/* =============================================
+   LOGIN SATU LAYAR TANPA SCROLL
+   ============================================= */
+
+@media (min-width: 721px) {
+
+  .halaman {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* Merapikan jarak panel kiri */
+
+  .sampul {
+    gap: 24px;
+    padding-top: 30px;
+    padding-bottom: 30px;
+  }
+
+  .sampul .tanggal-besar {
+    margin-bottom: 24px;
+  }
+
+  /* Menyesuaikan panel kanan */
+
+  .masuk {
+    padding: 20px 32px;
+  }
+
+  /* Kartu login lebih ringkas */
+
+  .masuk .kartu {
+    padding: 26px 32px;
+    max-width: 460px;
+  }
+
+  /* Ikon gembok */
+
+  .masuk .kartu::before {
+    width: 44px;
+    height: 44px;
+    background-size: 24px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+
+  /* Judul login */
+
+  .masuk h2 {
+    margin-bottom: 6px;
+    font-size: 30px;
+  }
+
+  .masuk .sub {
+    margin-bottom: 18px;
+  }
+
+  /* Jarak formulir */
+
+  .masuk #form-login {
+    gap: 6px;
+  }
+
+  .masuk label {
+    margin-top: 8px;
+    margin-bottom: 2px;
+  }
+
+  .masuk input {
+    min-height: 48px;
+  }
+
+  .masuk .pw #lihat {
+    min-height: 40px;
+  }
+
+  /* Tombol masuk */
+
+  .masuk #tombol-masuk {
+    min-height: 48px;
+    margin-top: 12px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  /* Mengurangi ruang kosong pesan login */
+
+  .masuk .pesan:empty {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Tulisan lupa password */
+
+  .masuk .kecil {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+}
+
+
+/* Penyesuaian untuk laptop dengan layar pendek */
+
+@media (min-width: 721px) and (max-height: 700px) {
+
+  .sampul {
+    padding-top: 24px;
+    padding-bottom: 24px;
+    gap: 20px;
+  }
+
+  .masuk {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .masuk .kartu {
+    padding-top: 22px;
+    padding-bottom: 22px;
+  }
+
+  .sampul .jam-besar {
+    font-size: 52px;
+  }
+
+  .sampul .tanggal-besar {
+    margin-bottom: 20px;
+  }
+
+  .peran div {
+    padding-top: 10px;
   }
 }
