@@ -1,0 +1,7 @@
+{
+  "indexes": [
+    { "collectionGroup": "attendance", "queryScope": "COLLECTION", "fields": [{"fieldPath":"uid","order":"ASCENDING"},{"fieldPath":"tanggal","order":"ASCENDING"}] },
+    { "collectionGroup": "journals", "queryScope": "COLLECTION", "fields": [{"fieldPath":"uid","order":"ASCENDING"},{"fieldPath":"tanggal","order":"ASCENDING"}] }
+  ],
+  "fieldOverrides": []
+}

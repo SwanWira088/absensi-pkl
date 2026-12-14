@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kelola Akun - Absensi PKL</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    [hidden] { display: none !important; }
+    .form-akun { display: grid; gap: 12px; }
+    .form-akun input, .form-akun select { width: 100%; padding: 10px; font: inherit; box-sizing: border-box; }
+    .daftar-akun { display: grid; gap: 12px; margin-top: 16px; }
+    .baris-akun { border: 1px solid #c5d5d2; border-radius: 10px; padding: 12px; overflow-wrap: anywhere; }
+    .baris-akun p { margin: 6px 0; }
+    .baris-akun button { margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header class="atas">
+    <a class="merek" href="dashboard.html"><span class="logo">A</span><span>Absensi PKL</span></a>
+    <nav class="menu" aria-label="Navigasi utama"><a href="dashboard.html">Dashboard</a></nav>
+  </header>
+  <main class="layar lebar">
+    <p id="memuat" role="status">Memeriksa hak akses admin...</p>
+    <section id="isiAdmin" hidden>
+      <div class="kartu">
+        <p class="sub" id="sapaan"></p>
+        <h1>Kelola akun pengguna</h1>
+        <p>1. Buat email dan password di Firebase Authentication.</p>
+        <p>2. Salin UID. Isi formulir berikut dengan email yang sama.</p>
+        <p>3. Tekan Daftarkan akun. Profil akan tersimpan di Firestore.</p>
+        <form id="formAkun" class="form-akun">
+          <label for="uid">UID dari Firebase Authentication</label>
+          <input id="uid" required maxlength="128" pattern="[A-Za-z0-9_\-]+" autocomplete="off" placeholder="Tempel UID di sini">
+          <label for="nama">Nama lengkap</label>
+          <input id="nama" required maxlength="100">
+          <label for="emailAkun">Email yang sama dengan Authentication</label>
+          <input id="emailAkun" type="email" required maxlength="254">
+          <label for="role">Peran</label>
+          <select id="role"><option value="siswa">Siswa</option><option value="pembimbing">Pembimbing</option></select>
+          <label for="kelas">Kelas</label>
+          <input id="kelas" maxlength="50" placeholder="Contoh: XII RPL 1">
+          <label for="tempatPKL">Tempat PKL</label>
+          <input id="tempatPKL" maxlength="150" placeholder="Nama perusahaan">
+          <label for="angkatan">Angkatan / periode</label>
+          <input id="angkatan" maxlength="30" placeholder="Contoh: 2026">
+          <button id="btnDaftar" type="submit" class="tombol utama">Daftarkan akun</button>
+        </form>
+        <p id="pesanAdmin" role="status" aria-live="polite"></p>
+      </div>
+      <div class="kartu">
+        <h2>Daftar pengguna</h2>
+        <p class="sub">Nonaktifkan profil untuk menghentikan akses data aplikasi. Akun Authentication tidak dihapus.</p>
+        <button id="btnMuat" class="tombol garis" type="button">Muat ulang daftar</button>
+        <div id="daftarAkun" class="daftar-akun" aria-live="polite"></div>
+        <button id="btnKeluar" class="tombol garis" type="button">Keluar</button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Cek identitas dan peran dari profil yang dibuat admin.
+    function masuk() {
+      return request.auth != null;
+    }
+    function profil() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function aktif() {
+      return masuk() && profil().aktif == true
+        && request.auth.token.email is string
+        && profil().email.lower() == request.auth.token.email.lower();
+    }
+    function admin() { return aktif() && profil().role == 'admin'; }
+    function siswa() { return aktif() && profil().role == 'siswa'; }
+    function staf() { return aktif() && profil().role in ['admin', 'pembimbing']; }
+    function pemilik(uid) { return siswa() && request.auth.uid == uid; }
+
+    // 2. Validasi profil. Tidak ada field password.
+    function teks(nilai, maksimal) {
+      return nilai is string && nilai.size() <= maksimal;
+    }
+    function isi(nilai, maksimal) {
+      return nilai is string && nilai.size() > 0 && nilai.size() <= maksimal
+        && nilai.trim().size() > 0;
+    }
+    function profilBaru(d) {
+      return d.keys().hasAll(['nama','email','role','kelas','tempatPKL','angkatan','aktif'])
+        && d.keys().hasOnly(['nama','email','role','kelas','tempatPKL','angkatan','aktif'])
+        && isi(d.nama, 100) && isi(d.email, 254) && d.email.matches('[^ @]+@[^ @]+[.][^ @]+')
+        && d.role in ['siswa','pembimbing'] && d.aktif == true
+        && teks(d.kelas, 50) && teks(d.tempatPKL, 150) && teks(d.angkatan, 30)
+        && (d.role != 'siswa' || (isi(d.kelas, 50) && isi(d.tempatPKL, 150) && isi(d.angkatan, 30)));
+    }
+    match /users/{uid} {
+      // Akun tanpa profil dapat mengecek dokumen miliknya agar login memberi pesan jelas.
+      allow get: if masuk() && (request.auth.uid == uid || staf());
+      allow list: if staf();
+      allow create: if admin() && uid.matches('[A-Za-z0-9_-]{1,128}')
+        && profilBaru(request.resource.data);
+      // Hanya perubahan status siswa/pembimbing. UID, email dan role tidak bisa ditimpa.
+      allow update: if admin() && resource.data.role in ['siswa','pembimbing']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aktif'])
+        && request.resource.data.aktif is bool
+        && request.resource.data.aktif != resource.data.aktif;
+      allow delete: if false;
+    }
+
+    // 3. Waktu dari server, dihitung menurut WIB (UTC+7).
+    function waktuWIB() { return request.time + duration.value(7, 'h'); }
+    function tanggalBenar(t) {
+      return t is string && t.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}');
+    }
+    function tanggalServer(t) {
+      return timestamp.date(int(t.split('-')[0]), int(t.split('-')[1]), int(t.split('-')[2]));
+    }
+    function hariIni(t) {
+      return tanggalBenar(t) && tanggalServer(t) == waktuWIB().date();
+    }
+    function menit(jam) {
+      return int(jam.split(':')[0]) * 60 + int(jam.split(':')[1]);
+    }
+    function statusServer() {
+      let batas = get(/databases/$(database)/documents/settings/config).data.batasTerlambat;
+      let sekarang = waktuWIB().hours() * 60 + waktuWIB().minutes();
+      return sekarang > menit(batas) ? 'terlambat' : 'hadir';
+    }
+    function formatAbsen(d) {
+      return d.keys().hasAll(['uid','tanggal','checkIn','checkOut','status','keterangan'])
+        && d.keys().hasOnly(['uid','tanggal','checkIn','checkOut','status','keterangan'])
+        && d.uid is string && tanggalBenar(d.tanggal) && teks(d.keterangan, 2000)
+        && d.status in ['hadir','terlambat','izin','sakit','alfa']
+        && (d.checkIn == null || d.checkIn is timestamp)
+        && (d.checkOut == null || d.checkOut is timestamp)
+        && (d.checkOut == null || (d.checkIn != null && d.checkOut >= d.checkIn));
+    }
+    match /attendance/{id} {
+      allow read: if staf() || pemilik(resource.data.uid);
+      allow create: if pemilik(request.resource.data.uid) && formatAbsen(request.resource.data)
+        && hariIni(request.resource.data.tanggal)
+        && id == request.auth.uid + '_' + request.resource.data.tanggal
+        && request.resource.data.checkOut == null
+        && ((request.resource.data.checkIn == request.time
+              && request.resource.data.status == statusServer() && request.resource.data.keterangan == '')
+          || (request.resource.data.checkIn == null && request.resource.data.status in ['izin','sakit']
+              && isi(request.resource.data.keterangan, 2000)));
+      allow update: if pemilik(resource.data.uid) && hariIni(resource.data.tanggal)
+        && resource.data.status in ['hadir','terlambat'] && resource.data.checkIn is timestamp
+        && resource.data.checkOut == null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['checkOut'])
+        && request.resource.data.checkOut == request.time && request.time >= resource.data.checkIn;
+      // Koreksi oleh admin: pemilik dan tanggal tetap; tidak dapat menghapus riwayat.
+      allow update: if admin() && formatAbsen(request.resource.data)
+        && request.resource.data.uid == resource.data.uid && request.resource.data.tanggal == resource.data.tanggal;
+      allow delete: if false;
+    }
+
+    // 4. Jurnal: siswa menulis; staf memeriksa; jurnal disetujui terkunci.
+    function formatJurnal(d) {
+      return d.keys().hasAll(['uid','tanggal','judul','uraian','statusPersetujuan','catatanPembimbing'])
+        && d.keys().hasOnly(['uid','tanggal','judul','uraian','statusPersetujuan','catatanPembimbing'])
+        && d.uid is string && tanggalBenar(d.tanggal) && tanggalServer(d.tanggal) <= waktuWIB().date()
+        && isi(d.judul, 300) && isi(d.uraian, 20000) && teks(d.catatanPembimbing, 2000)
+        && d.statusPersetujuan in ['menunggu','disetujui','perlu perbaikan'];
+    }
+    match /journals/{id} {
+      allow read: if staf() || pemilik(resource.data.uid);
+      allow create: if pemilik(request.resource.data.uid) && formatJurnal(request.resource.data)
+        && request.resource.data.statusPersetujuan == 'menunggu' && request.resource.data.catatanPembimbing == '';
+      allow update: if pemilik(resource.data.uid) && formatJurnal(request.resource.data)
+        && resource.data.statusPersetujuan in ['menunggu','perlu perbaikan']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tanggal','judul','uraian','statusPersetujuan'])
+        && request.resource.data.statusPersetujuan == 'menunggu';
+      allow update: if staf() && formatJurnal(request.resource.data)
+        && resource.data.statusPersetujuan == 'menunggu'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statusPersetujuan','catatanPembimbing'])
+        && request.resource.data.statusPersetujuan in ['disetujui','perlu perbaikan']
+        && (request.resource.data.statusPersetujuan != 'perlu perbaikan' || isi(request.resource.data.catatanPembimbing, 2000));
+      allow delete: if false;
+    }
+
+    // 5. Pengaturan jam hanya bisa diubah admin.
+    match /settings/{id} {
+      allow read: if aktif();
+      allow create, update: if admin() && id == 'config'
+        && request.resource.data.batasTerlambat is string
+        && request.resource.data.batasTerlambat.matches('([01][0-9]|2[0-3]):[0-5][0-9]');
+      allow delete: if false;
+    }
+    // Koleksi lain tidak dibuka otomatis.
+    match /{dokumen=**} { allow read, write: if false; }
+  }
+}
