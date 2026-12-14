@@ -1,0 +1,8 @@
+node_modules/
+.firebase/
+hosting-pkl/
+*-debug.log
+.env
+.env.*
+*serviceAccount*.json
+*service-account*.json

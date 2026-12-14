@@ -1,0 +1,24 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json",
+    "predeploy": [
+      "node cek-target.cjs"
+    ]
+  },
+  "hosting": {
+    "public": "hosting-pkl",
+    "ignore": [
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "predeploy": [
+      "node siapkan-hosting.cjs"
+    ]
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8080
+    }
+  }
+}
