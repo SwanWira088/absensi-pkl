@@ -16,17 +16,27 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-// Cara singkat mengambil elemen berdasarkan id.
 function ambil(id) {
   return document.getElementById(id);
 }
 
 function duaAngka(angka) {
-  return String(angka).padStart(2, "0"); // 5 menjadi "05"
+  return String(angka).padStart(2, "0");
 }
 
-let uid = null;       // id siswa yang sedang login
-let dataSaya = [];    // semua data absen milik siswa tersebut
+// Ubah "08.30" atau "08:30" menjadi angka menit sejak 00:00 agar perbandingan akurat.
+function keMenit(jamStr) {
+  if (!jamStr) return null;
+  const bersih = String(jamStr).trim().replace(".", ":");
+  const [jam, menit] = bersih.split(":");
+  const j = Number(jam);
+  const m = Number(menit);
+  if (Number.isNaN(j) || Number.isNaN(m)) return null;
+  return j * 60 + m;
+}
+
+let uid = null;
+let dataSaya = [];
 
 
 // ---------- 1. FUNGSI TANGGAL DAN WAKTU ----------
@@ -34,19 +44,22 @@ let dataSaya = [];    // semua data absen milik siswa tersebut
 function tanggalHariIni() {
   const d = new Date();
   return d.getFullYear() + "-" + duaAngka(d.getMonth() + 1) +
-    "-" + duaAngka(d.getDate()); // contoh: "2026-11-25"
+    "-" + duaAngka(d.getDate());
 }
 
 function jamSekarang() {
   const d = new Date();
-  return duaAngka(d.getHours()) + ":" + duaAngka(d.getMinutes()); // "09:55"
+  return duaAngka(d.getHours()) + ":" + duaAngka(d.getMinutes());
 }
 
-// Waktu dari Firestore diubah dulu menjadi jam "09:55".
 function formatJam(waktu) {
   if (!waktu) return "-";
-  const d = waktu.toDate();
-  return duaAngka(d.getHours()) + ":" + duaAngka(d.getMinutes());
+  if (typeof waktu === "string") return waktu;
+  if (typeof waktu.toDate === "function") {
+    const d = waktu.toDate();
+    return duaAngka(d.getHours()) + ":" + duaAngka(d.getMinutes());
+  }
+  return "-";
 }
 
 
@@ -63,7 +76,11 @@ function aturStatus(label, detail, kelas) {
   ambil("detailStatus").textContent = detail;
 }
 
-// Jam di kartu hanya penunjuk waktu. Yang disimpan tetap waktu server.
+function aturTombolPengajuan(terkunci) {
+  ambil("btnIzin").disabled = terkunci;
+  ambil("btnSakit").disabled = terkunci;
+}
+
 function perbaruiJam() {
   const d = new Date();
   ambil("tanggal").textContent = d.toLocaleDateString("id-ID", {
@@ -88,18 +105,20 @@ function tampilkan() {
   });
 
   if (!hari) {
-    // Belum ada data hari ini.
     aturStatus("Belum check-in", "Tekan tombol di bawah saat kamu tiba di tempat PKL.", "belum");
     ambil("btnCheckIn").disabled = false;
     ambil("btnCheckOut").disabled = true;
+    aturTombolPengajuan(false);
   } else if (hari.status === "izin" || hari.status === "sakit") {
     aturStatus(hari.status, "Keterangan: " + (hari.keterangan || "-"), hari.status);
     ambil("btnCheckIn").disabled = true;
     ambil("btnCheckOut").disabled = true;
+    aturTombolPengajuan(true);
   } else if (!hari.checkOut) {
     aturStatus(hari.status, "Check-in pukul " + formatJam(hari.checkIn), hari.status);
     ambil("btnCheckIn").disabled = true;
     ambil("btnCheckOut").disabled = false;
+    aturTombolPengajuan(true);
   } else {
     aturStatus(
       "Selesai",
@@ -108,9 +127,9 @@ function tampilkan() {
     );
     ambil("btnCheckIn").disabled = true;
     ambil("btnCheckOut").disabled = true;
+    aturTombolPengajuan(true);
   }
 
-  // Riwayat 5 hari terakhir.
   const daftar = ambil("riwayat");
   daftar.innerHTML = "";
 
@@ -169,18 +188,22 @@ async function muatData() {
 
 async function checkIn() {
   ambil("btnCheckIn").disabled = true;
+  aturTombolPengajuan(true);
 
   try {
-    // Batas terlambat diambil dari pengaturan, bukan dari HP.
-    const pengaturan = (await getDoc(doc(db, "settings", "config"))).data();
-    const status = jamSekarang() > pengaturan.batasTerlambat
+    const snapConfig = await getDoc(doc(db, "settings", "config"));
+    const pengaturan = snapConfig.exists() ? snapConfig.data() : {};
+    const menitSekarang = keMenit(jamSekarang());
+    const menitBatas = keMenit(pengaturan.batasTerlambat);
+
+    const status = (menitSekarang !== null && menitBatas !== null && menitSekarang > menitBatas)
       ? "terlambat"
       : "hadir";
 
     await setDoc(doc(db, "attendance", uid + "_" + tanggalHariIni()), {
       uid: uid,
       tanggal: tanggalHariIni(),
-      checkIn: serverTimestamp(), // waktu server, bukan jam perangkat
+      checkIn: serverTimestamp(),
       checkOut: null,
       status: status,
       keterangan: ""
@@ -229,6 +252,9 @@ async function ajukan(jenis) {
     return;
   }
 
+  aturTombolPengajuan(true);
+  ambil("btnCheckIn").disabled = true;
+
   try {
     await setDoc(doc(db, "attendance", uid + "_" + tanggalHariIni()), {
       uid: uid,
@@ -243,7 +269,11 @@ async function ajukan(jenis) {
     ambil("keterangan").value = "";
   } catch (e) {
     console.error(e);
-    tulisPesan("Gagal mengajukan: " + e.message);
+    tulisPesan(
+      e.code === "permission-denied"
+        ? "Pengajuan ditolak. Data presensi hari ini sudah tercatat."
+        : "Gagal mengajukan: " + e.message
+    );
   }
 
   await muatData();
@@ -267,7 +297,6 @@ ambil("btnKeluar").addEventListener("click", keluar);
 
 
 // ---------- 9. PENJAGA HALAMAN ----------
-// Yang bukan siswa atau belum login akan dikirim kembali ke index.html.
 
 jagaHalaman(["siswa"], function (profil) {
   uid = profil.uid;
