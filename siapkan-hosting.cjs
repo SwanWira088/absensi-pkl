@@ -14,6 +14,30 @@ const project = process.argv[2] || process.env.GCLOUD_PROJECT;
 if (!project || !cocok || cocok[1] !== project || project !== "absensi-pkl-absensiyadika") {
   throw new Error("Project salah. Jalankan npm run siapkan-hosting -- ID_FIREBASE_KELOMPOK (harus cocok dengan firebase-config.js, bukan proyek pribadi).");
 }
+// style.css milik Rere sekarang mengimpor beberapa CSS terpisah.
+// Ikuti semua @import lokal sebelum menghapus folder hasil build lama.
+const sudahDiperiksa = new Set();
+function tambahCSS(nama) {
+  if (sudahDiperiksa.has(nama)) return;
+  sudahDiperiksa.add(nama);
+  const sumber = path.join(root, nama);
+  if (!fs.existsSync(sumber) || !fs.statSync(sumber).isFile()) throw new Error("CSS belum lengkap: " + nama);
+  if (!fs.realpathSync(sumber).startsWith(fs.realpathSync(path.join(root, "css")) + path.sep)) {
+    throw new Error("CSS di luar folder css: " + nama);
+  }
+  const isi = fs.readFileSync(sumber, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  // Mendukung @import url("nama.css") maupun @import "nama.css".
+  const pola = /@import\s+(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^\s);]+))/gi;
+  for (const cocok of isi.matchAll(pola)) {
+    const link = cocok[1] || cocok[2] || cocok[3];
+    if (/^(https?:|data:|\/\/)/i.test(link)) continue;
+    const relatif = path.posix.normalize(path.posix.join(path.posix.dirname(nama), link.split(/[?#]/)[0]));
+    if (!relatif.startsWith("css/") || !relatif.endsWith(".css")) throw new Error("Import CSS tidak didukung: " + link);
+    if (!file.includes(relatif)) file.push(relatif);
+    tambahCSS(relatif);
+  }
+}
+for (const nama of file.slice()) if (nama.endsWith(".css")) tambahCSS(nama);
 for (const nama of file) {
   if (!fs.existsSync(path.join(root, nama))) throw new Error("File belum lengkap: " + nama);
 }
@@ -31,3 +55,4 @@ for (const nama of file) {
   fs.copyFileSync(path.join(root, nama), hasil);
 }
 console.log("Siap hosting untuk project: " + project);
+console.log("CSS dipublikasikan: " + file.filter(nama => nama.endsWith(".css")).join(", "));
