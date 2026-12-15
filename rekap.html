@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rekap Bulanan - Absensi PKL</title>
+  <title>Rekap Jurnal Kehadiran - Absensi PKL</title>
   <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/jurnal.css">
 </head>
 <body data-halaman="rekap">
@@ -10,19 +10,35 @@
     <a class="merek" href="index.html"><span class="logo">A</span> Absensi PKL</a>
     <nav class="menu" aria-label="Navigasi utama"><a id="linkKembali" href="index.html">Beranda</a><a id="linkJurnal" href="jurnal.html">Jurnal</a><a href="rekap.html" aria-current="page">Rekap</a></nav>
   </header>
-  <p id="memuat" class="pesan">Memeriksa akun...</p>
+  <p id="memuat" class="pesan jurnal-memuat" role="status">Memeriksa akun...</p>
   <main id="isiHalaman" class="layar lebar modul-jurnal" hidden>
-    <section class="kartu">
-      <p class="sub" id="sapaan"></p><h1>Rekap Kehadiran Bulanan</h1>
-      <div id="pilihSiswa" hidden><label for="siswa">Pilih siswa</label><select id="siswa"></select></div>
-      <label for="bulan">Pilih bulan</label><input type="month" id="bulan" required>
-      <button id="btnMuat" class="tombol utama" type="button">Tampilkan rekap</button>
+    <div class="jurnal-kepala">
+      <div><p class="jurnal-sapaan" id="sapaan"></p><h1>Rekap jurnal kehadiran</h1>
+      <p>Lihat presensi, kelengkapan jurnal, dan hasil pemeriksaan dalam satu periode.</p></div>
+      <button id="btnPDF" class="tombol utama" type="button" disabled>Unduh PDF</button>
+    </div>
+    <section class="kartu jurnal-panel">
+      <form id="formRekap" class="jurnal-filter">
+        <div id="pilihSiswa" hidden><label for="siswa">Pilih siswa</label><select id="siswa"><option value="">Pilih siswa</option></select></div>
+        <div><label for="bulan">Pilih bulan</label><input type="month" id="bulan" required></div>
+        <button id="btnMuat" class="tombol utama" type="submit">Tampilkan rekap</button>
+      </form>
       <p id="pesan" class="pesan" role="status"></p>
-      <div class="ringkasan" id="angkaRekap" hidden></div>
-      <h2>Jurnal bulan ini</h2><div id="daftarJurnal"></div>
-      <button id="btnPDF" class="tombol utama" disabled>Unduh PDF</button>
-      <button id="btnKeluar" class="tombol teks">Keluar</button>
+      <div id="hasilRekap" hidden>
+        <h2>Hari dengan presensi tercatat</h2>
+        <div class="stat-jurnal stat-kehadiran" id="angkaRekap"></div>
+        <h2>Ringkasan jurnal</h2>
+        <div class="stat-jurnal" id="statJurnal"></div>
+        <p id="tanpaJurnal" class="jurnal-presensi"></p>
+        <h2>Rincian per tanggal</h2>
+        <p class="kecil">Hanya tanggal yang memiliki data presensi atau jurnal ditampilkan. Tanpa catatan presensi bukan berarti alfa.</p>
+        <div class="jurnal-tabel" tabindex="0" role="region" aria-label="Tabel rekap harian">
+          <table><thead><tr><th scope="col">Tanggal</th><th scope="col">Presensi</th><th scope="col">Masuk (WIB)</th><th scope="col">Pulang (WIB)</th><th scope="col">Jurnal</th></tr></thead><tbody id="rincianHarian"></tbody></table>
+        </div>
+        <h2>Jurnal bulan ini</h2><div id="daftarJurnal"></div>
+      </div>
     </section>
+    <button id="btnKeluar" class="tombol teks" type="button">Keluar</button>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@3.0.3/dist/jspdf.umd.min.js"></script>
   <script type="module" src="js/jurnal.js"></script>

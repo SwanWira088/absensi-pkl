@@ -1,33 +1,39 @@
-// Modul Ibra: jurnal siswa, persetujuan, rekap, dan PDF.
-// Memakai Firebase dan autentikasi yang sudah ada di project tim.
+// Divisi jurnal: kegiatan siswa, pemeriksaan, dan rekap kehadiran.
+// Modul ini hanya MEMBACA attendance. Seluruh penulisan terjadi di journals.
 import { db } from "./firebase-config.js";
 import { jagaHalaman, keluar } from "./auth.js";
 import {
-  collection, addDoc, doc, getDoc, getDocs, query, where,
+  collection, addDoc, doc, getDocFromServer, getDocsFromServer, query, where,
   onSnapshot, runTransaction
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {
+  STATUS_HADIR, STATUS_JURNAL, tanggalWIB, formatTanggal, jamWIB, batasBulan,
+  statusKehadiran, filterJurnal, rekapHarian, jurnalSama
+} from "./jurnal-data.js";
 
 const ambil = id => document.getElementById(id);
 const halaman = document.body.dataset.halaman;
-const statusHadir = ["hadir", "terlambat", "izin", "sakit", "alfa"];
 const koleksiJurnal = collection(db, "journals");
+const langganan = [];
 let profilSaya;
-let berhenti;
+const kapital = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-function pesan(teks) { ambil("pesan").textContent = teks; }
-function gagal(error) { console.error(error); pesan("Gagal: " + (error.message || error)); }
-function tanggalHariIni() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function pesan(teks, jenis = "") {
+  ambil("pesan").textContent = teks;
+  ambil("pesan").className = "pesan " + jenis;
 }
-function dataSnapshot(snapshot) {
-  return snapshot.docs.map(d => ({ ...d.data(), id: d.id }));
+function gagal(error) {
+  console.error(error);
+  const teks = error.code === "permission-denied" ? "Akses ditolak. Periksa hak akses akun." :
+    error.code === "unavailable" ? "Koneksi ke server gagal. Coba lagi." :
+    (error.message || String(error));
+  pesan(teks, "gagal");
 }
-function terbaru(a, b) { return String(b.tanggal || "").localeCompare(String(a.tanggal || "")); }
-function elemen(tag, teks, kelas) {
+function dataSnapshot(s) { return s.docs.map(d => ({...d.data(), id:d.id})); }
+function elemen(tag, teks = "", kelas = "") {
   const e = document.createElement(tag);
   e.textContent = teks;
-  if (kelas) e.className = kelas;
+  e.className = kelas;
   return e;
 }
 function tombol(teks, kelas, aksi) {
@@ -36,183 +42,269 @@ function tombol(teks, kelas, aksi) {
   b.addEventListener("click", aksi);
   return b;
 }
-// Gunakan textContent, bukan innerHTML, supaya isian siswa tidak dijalankan sebagai HTML.
+function badge(status) {
+  return elemen("span", kapital(status), "badge " + status.replaceAll(" ", "-"));
+}
+function teksPresensi(absen, terkonfirmasi = true) {
+  if (!terkonfirmasi) return "Data presensi belum terkonfirmasi.";
+  if (!absen) return "Presensi: belum tercatat (bukan otomatis alfa).";
+  return "Presensi: " + kapital(statusKehadiran(absen)) + " · Masuk " +
+    jamWIB(absen.checkIn) + " · Pulang " + jamWIB(absen.checkOut) + " WIB";
+}
+// textContent untuk seluruh data dari pengguna; tidak menyisipkan HTML.
 function kartuJurnal(j, nama = "") {
   const kartu = elemen("article", "", "item-jurnal");
-  kartu.append(elemen("p", (nama ? nama + " · " : "") + j.tanggal, "sub"));
-  const status = j.statusPersetujuan || "tidak diketahui";
-  kartu.append(elemen("span", status, "tag " + status.replaceAll(" ", "-")));
+  kartu.append(elemen("p", (nama ? nama + " · " : "") + formatTanggal(j.tanggal), "sub"));
+  kartu.append(badge(STATUS_JURNAL.includes(j.statusPersetujuan) ? j.statusPersetujuan : "tidak diketahui"));
   kartu.append(elemen("h3", j.judul), elemen("p", j.uraian));
   if (j.catatanPembimbing) kartu.append(elemen("p", "Catatan pembimbing: " + j.catatanPembimbing, "catatan-jurnal"));
   return kartu;
 }
-function pantau(q, tampilkan) {
-  if (berhenti) berhenti();
-  berhenti = onSnapshot(q, s => tampilkan(dataSnapshot(s).sort(terbaru)), e => {
-    ambil("daftarJurnal").textContent = "Jurnal gagal dimuat.";
-    gagal(e);
-  });
+function ringkasan(wadah, daftarStatus, total) {
+  wadah.replaceChildren(...daftarStatus.map(s => {
+    const k = elemen("div");
+    k.append(elemen("span", kapital(s)), elemen("strong", String(total[s] || 0)));
+    return k;
+  }));
 }
-window.addEventListener("pagehide", () => { if (berhenti) berhenti(); });
+function ringkasanJurnal(daftar) {
+  const jumlah = Object.fromEntries(STATUS_JURNAL.map(s => [s,0]));
+  daftar.forEach(j => { if (Object.hasOwn(jumlah, j.statusPersetujuan)) jumlah[j.statusPersetujuan]++; });
+  ringkasan(ambil("statJurnal"), STATUS_JURNAL, jumlah);
+}
+function tampilkanKosong(teks) {
+  ambil("daftarJurnal").replaceChildren(elemen("p", teks, "jurnal-kosong"));
+}
+function pilihJurnal(daftar) {
+  const bulan = ambil("filterBulan").value;
+  ringkasanJurnal(filterJurnal(daftar, bulan));
+  const hasil = filterJurnal(daftar, bulan, ambil("filterStatus").value, ambil("cariJurnal").value);
+  ambil("jumlahHasil").textContent = hasil.length + " jurnal ditampilkan";
+  return hasil;
+}
+function pasangFilter(tampilkan) {
+  ["filterBulan","filterStatus"].forEach(id => ambil(id).addEventListener("change", tampilkan));
+  ambil("cariJurnal").addEventListener("input", tampilkan);
+}
+function pantau(q, tampilkan, saatGagal) {
+  langganan.push(onSnapshot(q, {includeMetadataChanges:true}, s => {
+    tampilkan(dataSnapshot(s), !s.metadata.fromCache);
+  }, e => { console.error(e); saatGagal(e); }));
+}
+function tutupLangganan() { langganan.splice(0).forEach(berhenti => berhenti()); }
+window.addEventListener("pagehide", e => { if (!e.persisted) tutupLangganan(); });
 
-// 1. JURNAL SISWA: simpan, baca, dan ubah.
+// 1. SISWA: jurnal dan data presensi sendiri, tanpa mengubah presensi.
 function mulaiJurnal() {
-  let idEdit = null;
+  let edit = null;
   let sibuk = false;
+  let daftar = null;
+  let jurnalTerhubung = false;
+  let presensi = new Map();
+  let presensiTerhubung = false;
   const form = ambil("formJurnal");
+  const tanggal = ambil("tanggal"), judul = ambil("judul"), uraian = ambil("uraian");
+  const hitung = () => { ambil("karakter").textContent = uraian.value.length + " / 5000"; };
+  function lihatPresensi() {
+    const t = tanggal.value;
+    ambil("statusTanggal").textContent = t ? teksPresensi(presensi.get(t), presensiTerhubung) : "Pilih tanggal kegiatan.";
+  }
   function resetForm() {
-    idEdit = null;
+    edit = null;
     form.reset();
-    ambil("tanggal").value = tanggalHariIni();
+    tanggal.max = tanggalWIB();
+    tanggal.value = tanggal.max;
+    ambil("judulForm").textContent = "Tulis jurnal";
     ambil("btnSimpan").textContent = "Simpan jurnal";
     ambil("btnBatal").hidden = true;
+    hitung(); lihatPresensi();
   }
   resetForm();
-  ambil("btnBatal").addEventListener("click", () => { if (!sibuk) resetForm(); });
+  tanggal.addEventListener("change", lihatPresensi);
+  uraian.addEventListener("input", hitung);
+  ambil("btnBatal").addEventListener("click", () => { if (!sibuk) { resetForm(); pesan(""); } });
+
   form.addEventListener("submit", async e => {
     e.preventDefault();
     if (sibuk) return;
-    const tanggal = ambil("tanggal").value;
-    const judul = ambil("judul").value.trim();
-    const uraian = ambil("uraian").value.trim();
-    if (!tanggal || !judul || !uraian) { pesan("Isi tanggal, judul, dan uraian terlebih dahulu."); return; }
-    if (tanggal > tanggalHariIni()) { pesan("Tanggal kegiatan tidak boleh melebihi hari ini."); return; }
+    const data = {tanggal:tanggal.value, judul:judul.value.trim(), uraian:uraian.value.trim()};
+    if (!data.tanggal || !data.judul || !data.uraian) return pesan("Isi tanggal, judul, dan uraian.", "gagal");
+    if (data.tanggal > tanggalWIB()) return pesan("Tanggal tidak boleh melewati hari ini (WIB).", "gagal");
+    if (data.judul.length > 150 || data.uraian.length > 5000) return pesan("Teks melebihi batas karakter.", "gagal");
     sibuk = true;
-    ambil("btnSimpan").disabled = true;
-    ambil("btnBatal").disabled = true;
+    [tanggal,judul,uraian,ambil("btnSimpan"),ambil("btnBatal")].forEach(e => e.disabled = true);
+    pesan("Menyimpan jurnal...");
     try {
-      if (!idEdit) {
-        // addDoc membuat dokumen baru dengan ID otomatis.
-        await addDoc(koleksiJurnal, {
-          uid: profilSaya.uid, tanggal, judul, uraian,
-          statusPersetujuan: "menunggu", catatanPembimbing: ""
-        });
-        pesan("Jurnal berhasil disimpan. Menunggu pemeriksaan.");
+      if (!edit) {
+        await addDoc(koleksiJurnal, {...data, uid:profilSaya.uid, statusPersetujuan:"menunggu", catatanPembimbing:""});
+        pesan("Jurnal tersimpan. Menunggu pemeriksaan.", "berhasil");
       } else {
-        // Transaksi membaca status terbaru sebelum mengubah jurnal.
-        const ref = doc(db, "journals", idEdit);
         await runTransaction(db, async tx => {
-          const s = await tx.get(ref);
-          if (!s.exists()) throw new Error("Jurnal tidak ditemukan.");
-          const lama = s.data();
-          if (lama.uid !== profilSaya.uid || !["menunggu", "perlu perbaikan"].includes(lama.statusPersetujuan)) {
-            throw new Error("Jurnal ini tidak boleh diubah lagi.");
+          const ref = doc(db, "journals", edit.id), s = await tx.get(ref);
+          if (!s.exists() || !jurnalSama(s.data(), edit) || s.data().uid !== profilSaya.uid ||
+              !["menunggu","perlu perbaikan"].includes(s.data().statusPersetujuan)) {
+            throw new Error("Jurnal telah berubah. Batal mengubah lalu buka kembali jurnal terbaru.");
           }
-          tx.update(ref, { tanggal, judul, uraian, statusPersetujuan: "menunggu" });
+          tx.update(ref, {...data, statusPersetujuan:"menunggu"});
         });
-        pesan("Jurnal diperbarui dan menunggu pemeriksaan ulang.");
+        pesan("Perubahan tersimpan. Menunggu pemeriksaan ulang.", "berhasil");
       }
       resetForm();
     } catch(e) { gagal(e); }
-    finally { sibuk = false; ambil("btnSimpan").disabled = false; ambil("btnBatal").disabled = false; }
+    finally {
+      sibuk = false;
+      [tanggal,judul,uraian,ambil("btnSimpan"),ambil("btnBatal")].forEach(e => e.disabled = false);
+    }
   });
-  // Hanya baca jurnal siswa yang sedang login. Perubahan langsung tampil.
-  pantau(query(koleksiJurnal, where("uid", "==", profilSaya.uid)), daftar => {
+
+  function tampilkan() {
+    if (!daftar) return;
+    const hasil = pilihJurnal(daftar);
+    if (!jurnalTerhubung) ambil("jumlahHasil").textContent += " · Data belum terkonfirmasi server";
     const wadah = ambil("daftarJurnal");
     wadah.replaceChildren();
-    if (!daftar.length) wadah.textContent = "Belum ada jurnal.";
-    daftar.forEach(j => {
+    if (!hasil.length) return tampilkanKosong(jurnalTerhubung ? "Tidak ada jurnal yang sesuai." : "Menunggu data jurnal dari server...");
+    hasil.forEach(j => {
       const kartu = kartuJurnal(j);
-      if (["menunggu", "perlu perbaikan"].includes(j.statusPersetujuan)) {
-        kartu.append(tombol("Ubah jurnal", "tombol garis", () => {
+      kartu.append(elemen("p", teksPresensi(presensi.get(j.tanggal), presensiTerhubung), "jurnal-presensi"));
+      if (["menunggu","perlu perbaikan"].includes(j.statusPersetujuan)) {
+        const ubah = tombol("Ubah jurnal", "tombol garis", () => {
           if (sibuk) return;
-          idEdit = j.id;
-          ambil("tanggal").value = j.tanggal;
-          ambil("judul").value = j.judul;
-          ambil("uraian").value = j.uraian;
-          ambil("btnSimpan").textContent = "Simpan perubahan";
+          edit = j;
+          tanggal.value = j.tanggal;
+          judul.value = j.judul;
+          uraian.value = j.uraian;
+          ambil("judulForm").textContent = "Ubah jurnal";
+          ambil("btnSimpan").textContent = "Kirim perubahan";
           ambil("btnBatal").hidden = false;
-          pesan("Sedang mengubah jurnal.");
-          form.scrollIntoView({behavior:"smooth", block:"start"});
-          ambil("judul").focus();
-        }));
+          hitung(); lihatPresensi(); pesan("Sedang mengubah jurnal.");
+          form.scrollIntoView({behavior:"smooth", block:"center"});
+          judul.focus();
+        });
+        ubah.disabled = !jurnalTerhubung;
+        kartu.append(ubah);
       } else if (j.statusPersetujuan === "disetujui") {
-        kartu.append(elemen("p", "Jurnal sudah disetujui dan tidak dapat diubah.", "sub"));
+        kartu.append(elemen("p", "Jurnal disetujui dan terkunci.", "kecil"));
       }
       wadah.append(kartu);
     });
+  }
+  pasangFilter(tampilkan);
+  pantau(query(koleksiJurnal, where("uid","==",profilSaya.uid)), (data, server) => {
+    daftar = data; jurnalTerhubung = server; tampilkan();
+  }, e => { daftar = null; tampilkanKosong("Jurnal gagal dimuat."); gagal(e); });
+  pantau(query(collection(db,"attendance"), where("uid","==",profilSaya.uid)), (data, server) => {
+    presensi = new Map(data.map(a => [a.tanggal, a])); presensiTerhubung = server;
+    lihatPresensi(); tampilkan();
+  }, () => {
+    presensiTerhubung = false; lihatPresensi(); tampilkan();
   });
 }
 
-// 2. PEMBIMBING / ADMIN: periksa jurnal yang menunggu.
-function mulaiPersetujuan() {
-  const namaCache = new Map();
-  async function namaSiswa(uid) {
-    if (!namaCache.has(uid)) {
-      namaCache.set(uid, getDoc(doc(db, "users", uid)).then(s => s.exists() ? (s.data().nama || uid) : uid).catch(() => uid));
+// 2. PEMBIMBING / ADMIN: riwayat pemeriksaan dan keputusan jurnal.
+async function mulaiPersetujuan() {
+  let daftar = null, terhubung = false;
+  const namaSiswa = new Map();
+  const draf = new Map(), proses = new Set();
+  let cachePresensi = new Map();
+  function presensiUntuk(j) {
+    const id = j.uid + "_" + j.tanggal;
+    if (!cachePresensi.has(id)) {
+      cachePresensi.set(id, getDocFromServer(doc(db,"attendance",id))
+        .then(s => teksPresensi(s.exists() ? s.data() : null))
+        .catch(() => "Data presensi gagal dimuat."));
     }
-    return namaCache.get(uid);
+    return cachePresensi.get(id);
   }
-  pantau(query(koleksiJurnal, where("statusPersetujuan", "==", "menunggu")), daftar => {
+  function tampilkan() {
+    if (!daftar) return;
+    const hasil = pilihJurnal(daftar);
+    if (!terhubung) ambil("jumlahHasil").textContent += " · Data belum terkonfirmasi server";
     const wadah = ambil("daftarJurnal");
     wadah.replaceChildren();
-    ambil("jumlahMenunggu").textContent = daftar.length;
-    if (!daftar.length) wadah.textContent = "Tidak ada jurnal yang menunggu.";
-    daftar.forEach(j => {
-      const kartu = kartuJurnal(j);
-      const nama = elemen("p", "Siswa: memuat...", "sub");
-      kartu.prepend(nama);
-      namaSiswa(j.uid).then(n => { nama.textContent = "Siswa: " + n; });
+    if (!hasil.length) return tampilkanKosong(terhubung ? "Tidak ada jurnal yang sesuai." : "Menunggu data jurnal dari server...");
+    hasil.forEach(j => {
+      const kartu = kartuJurnal(j, j.namaSiswa);
+      const presensi = elemen("p", "Memuat data presensi...", "jurnal-presensi");
+      kartu.append(presensi);
+      presensiUntuk(j).then(teks => { presensi.textContent = teks; });
+      if (j.statusPersetujuan !== "menunggu") { wadah.append(kartu); return; }
       const catatan = document.createElement("textarea");
       catatan.id = "catatan-" + j.id;
-      catatan.rows = 3;
-      catatan.maxLength = 2000;
-      const label = elemen("label", "Catatan pembimbing (wajib jika perlu perbaikan)");
+      catatan.rows = 3; catatan.maxLength = 2000;
+      const lama = draf.get(j.id);
+      if (lama && jurnalSama(lama.jurnal, j)) catatan.value = lama.teks;
+      else draf.delete(j.id);
+      catatan.addEventListener("input", () => draf.set(j.id,{jurnal:j, teks:catatan.value}));
+      const label = elemen("label", "Catatan pembimbing (wajib untuk perbaikan)");
       label.htmlFor = catatan.id;
       kartu.append(label, catatan);
-      let sibuk = false;
       async function putuskan(status) {
-        if (sibuk) return;
+        if (proses.has(j.id) || !terhubung) return;
         const isi = catatan.value.trim();
-        if (status === "perlu perbaikan" && !isi) { pesan("Isi catatan sebelum meminta perbaikan."); catatan.focus(); return; }
-        sibuk = true; setuju.disabled = revisi.disabled = true;
+        if (status === "perlu perbaikan" && !isi) {
+          pesan("Isi catatan sebelum meminta perbaikan.", "gagal"); catatan.focus(); return;
+        }
+        proses.add(j.id); setuju.disabled = revisi.disabled = catatan.disabled = true;
         try {
           await runTransaction(db, async tx => {
-            const ref = doc(db, "journals", j.id);
-            const s = await tx.get(ref);
-            if (!s.exists() || s.data().statusPersetujuan !== "menunggu") throw new Error("Jurnal sudah diperiksa atau tidak ditemukan.");
-            // Pembimbing hanya mengubah status dan catatan.
-            tx.update(ref, {statusPersetujuan: status, catatanPembimbing: isi});
+            const ref = doc(db,"journals",j.id), s = await tx.get(ref);
+            if (!s.exists() || !jurnalSama(s.data(),j) || s.data().statusPersetujuan !== "menunggu") {
+              throw new Error("Jurnal berubah saat diperiksa. Periksa kembali versi terbaru.");
+            }
+            tx.update(ref,{statusPersetujuan:status,catatanPembimbing:isi});
           });
-          pesan("Jurnal berhasil ditandai " + status + ".");
+          draf.delete(j.id);
+          pesan("Jurnal berhasil ditandai " + status + ".", "berhasil");
         } catch(e) { gagal(e); }
-        finally { sibuk = false; setuju.disabled = revisi.disabled = false; }
+        finally { proses.delete(j.id); tampilkan(); }
       }
+      const aksi = elemen("div","","jurnal-aksi");
       const setuju = tombol("Setujui", "tombol utama", () => putuskan("disetujui"));
       const revisi = tombol("Perlu perbaikan", "tombol garis", () => putuskan("perlu perbaikan"));
-      kartu.append(setuju, revisi);
-      wadah.append(kartu);
+      setuju.disabled = revisi.disabled = catatan.disabled = !terhubung || proses.has(j.id);
+      aksi.append(setuju,revisi); kartu.append(aksi); wadah.append(kartu);
     });
-  });
+  }
+  pasangFilter(tampilkan);
+  try {
+    const pengguna = await getDocsFromServer(query(collection(db,"users"), where("role","==","siswa")));
+    pengguna.forEach(d => namaSiswa.set(d.id,d.data().nama || d.id));
+  } catch(e) { console.error(e); pesan("Nama siswa gagal dimuat; UID ditampilkan sebagai pengganti.", "gagal"); }
+  pantau(koleksiJurnal, (data, server) => {
+    daftar = data.map(j => ({...j,namaSiswa:namaSiswa.get(j.uid) || j.uid}));
+    terhubung = server;
+    cachePresensi = new Map();
+    tampilkan();
+  }, e => { daftar = null; tampilkanKosong("Jurnal gagal dimuat."); gagal(e); });
 }
 
-// 3. REKAP BULANAN: hanya membaca attendance dan journals.
-function batasBulan(bulan) {
-  const [y,m] = bulan.split("-").map(Number);
-  const berikut = m === 12 ? `${y+1}-01` : `${y}-${String(m+1).padStart(2,"0")}`;
-  return [bulan + "-01", berikut + "-01"];
-}
+// 3. REKAP: hanya membaca data attendance dan journals sesuai UID & bulan.
 function queryBulanan(nama, uid, bulan) {
   const [awal, akhir] = batasBulan(bulan);
-  return query(collection(db,nama), where("uid","==",uid), where("tanggal",">=",awal), where("tanggal","<",akhir));
+  return query(collection(db,nama),where("uid","==",uid),where("tanggal",">=",awal),where("tanggal","<",akhir));
+}
+function labelJurnal(h) {
+  if (h.jurnal.length) {
+    const hitung = STATUS_JURNAL.map(s => {
+      const n = h.jurnal.filter(j => j.statusPersetujuan === s).length;
+      return n ? n + " " + s : "";
+    }).filter(Boolean).join(", ");
+    return h.jurnal.length + " jurnal" + (hitung ? " (" + hitung + ")" : "");
+  }
+  return ["hadir","terlambat"].includes(h.absen?.status) ? "Belum ada jurnal" : "—";
 }
 async function mulaiRekap() {
-  let hasilPDF = null;
-  let urutan = 0;
+  let hasilPDF = null, urutan = 0;
   const staf = profilSaya.role !== "siswa";
-  ambil("bulan").value = tanggalHariIni().slice(0,7);
+  ambil("bulan").value = ambil("bulan").max = tanggalWIB().slice(0,7);
   ambil("linkKembali").href = staf ? "dashboard.html" : "absen.html";
   ambil("linkJurnal").href = staf ? "persetujuan-jurnal.html" : "jurnal.html";
-  if (staf) {
-    ambil("pilihSiswa").hidden = false;
-    const s = await getDocs(query(collection(db,"users"),where("role","==","siswa")));
-    const siswa = dataSnapshot(s).sort((a,b) => String(a.nama || "").localeCompare(String(b.nama || "")));
-    siswa.forEach(p => { const o = elemen("option",p.nama || p.id); o.value = p.id; ambil("siswa").append(o); });
-  }
+  if (staf) ambil("pilihSiswa").hidden = false;
   function kosongkan() {
-    urutan++;
-    hasilPDF = null; ambil("btnPDF").disabled = true;
-    ambil("angkaRekap").hidden = true; ambil("daftarJurnal").replaceChildren();
+    urutan++; hasilPDF = null;
+    ambil("btnPDF").disabled = true;
+    ambil("hasilRekap").hidden = true;
   }
   async function muat() {
     kosongkan();
@@ -220,76 +312,120 @@ async function mulaiRekap() {
     const bulan = ambil("bulan").value;
     const uid = staf ? ambil("siswa").value : profilSaya.uid;
     const nama = staf ? ambil("siswa").selectedOptions[0]?.textContent : profilSaya.nama;
-    if (!uid || !/^\d{4}-(0[1-9]|1[0-2])$/.test(bulan)) { pesan("Pilih siswa dan bulan yang valid."); return; }
+    if (!uid || !bulan) return pesan("Pilih siswa dan bulan yang valid.");
     pesan("Memuat rekap...");
     try {
-      const [a,j] = await Promise.all([getDocs(queryBulanan("attendance",uid,bulan)),getDocs(queryBulanan("journals",uid,bulan))]);
+      const [a,j] = await Promise.all([
+        getDocsFromServer(queryBulanan("attendance",uid,bulan)),
+        getDocsFromServer(queryBulanan("journals",uid,bulan))
+      ]);
       if (nomor !== urutan) return;
-      const rekap = Object.fromEntries(statusHadir.map(s => [s,0]));
-      dataSnapshot(a).forEach(d => { if (Object.hasOwn(rekap,d.status)) rekap[d.status]++; });
-      const daftar = dataSnapshot(j).sort(terbaru);
-      const angka = ambil("angkaRekap");
-      angka.replaceChildren();
-      statusHadir.forEach(s => { const k = elemen("div", ""); k.append(elemen("span",s),elemen("strong",String(rekap[s]))); angka.append(k); });
-      angka.hidden = false;
+      const daftar = filterJurnal(dataSnapshot(j));
+      const rekap = rekapHarian(dataSnapshot(a),daftar);
+      ringkasan(ambil("angkaRekap"), STATUS_HADIR, rekap.hadir);
+      ringkasan(ambil("statJurnal"), STATUS_JURNAL, rekap.statusJurnal);
+      ambil("tanpaJurnal").textContent = rekap.tanpaJurnal + " hari hadir/terlambat belum memiliki jurnal.";
+      const tbody = ambil("rincianHarian");
+      tbody.replaceChildren();
+      if (!rekap.daftar.length) {
+        const td = elemen("td","Belum ada data untuk periode ini."); td.colSpan = 5;
+        const tr = elemen("tr"); tr.append(td); tbody.append(tr);
+      }
+      rekap.daftar.forEach(h => {
+        const tr = elemen("tr");
+        tr.append(elemen("td",formatTanggal(h.tanggal)),elemen("td",kapital(statusKehadiran(h.absen))),
+          elemen("td",jamWIB(h.absen?.checkIn)),elemen("td",jamWIB(h.absen?.checkOut)),
+          elemen("td",labelJurnal(h),labelJurnal(h) === "Belum ada jurnal" ? "peringatan" : ""));
+        tbody.append(tr);
+      });
       const wadah = ambil("daftarJurnal");
-      if (!daftar.length) wadah.textContent = "Belum ada jurnal pada bulan ini.";
-      daftar.forEach(j => wadah.append(kartuJurnal(j)));
+      wadah.replaceChildren();
+      if (!daftar.length) tampilkanKosong("Belum ada jurnal pada bulan ini.");
+      daftar.forEach(j => {
+        const kartu = kartuJurnal(j);
+        const h = rekap.daftar.find(h => h.tanggal === j.tanggal);
+        kartu.append(elemen("p",teksPresensi(h?.absen),"jurnal-presensi"));
+        wadah.append(kartu);
+      });
       hasilPDF = {nama:nama || uid, bulan, rekap, daftar};
+      ambil("hasilRekap").hidden = false;
       ambil("btnPDF").disabled = false;
-      pesan("Rekap berhasil dimuat.");
+      pesan("Rekap berhasil dimuat.", "berhasil");
     } catch(e) { if (nomor === urutan) gagal(e); }
   }
-  [ambil("bulan"),ambil("siswa")].forEach(e => e.addEventListener("change", () => { kosongkan(); pesan("Tekan Tampilkan rekap untuk memuat pilihan baru."); }));
-  ambil("btnMuat").addEventListener("click",muat);
+  [ambil("bulan"),ambil("siswa")].forEach(e => e.addEventListener("change", () => {
+    kosongkan(); pesan("Tekan Tampilkan rekap untuk memuat pilihan baru.");
+  }));
+  ambil("formRekap").addEventListener("submit", e => { e.preventDefault(); muat(); });
   ambil("btnPDF").addEventListener("click", () => { if (hasilPDF) { try { buatPDF(hasilPDF); } catch(e) { gagal(e); } } });
-  await muat();
+  if (staf) {
+    try {
+      const s = await getDocsFromServer(query(collection(db,"users"),where("role","==","siswa")));
+      dataSnapshot(s).sort((a,b) => String(a.nama || "").localeCompare(String(b.nama || ""))).forEach(p => {
+        const o = elemen("option",p.nama || p.id); o.value = p.id; ambil("siswa").append(o);
+      });
+      pesan(s.empty ? "Belum ada siswa terdaftar." : "Pilih siswa untuk menampilkan rekap.");
+    } catch(e) { gagal(e); }
+  } else await muat();
 }
 
-// 4. PDF: cetak ringkasan dan seluruh jurnal, dengan halaman tambahan otomatis.
+// PDF dibuat di perangkat pengguna, dari rekap yang sedang ditampilkan.
 function buatPDF({nama,bulan,rekap,daftar}) {
-  if (!window.jspdf?.jsPDF) throw new Error("Library jsPDF belum berhasil dimuat.");
+  if (!window.jspdf?.jsPDF) throw new Error("Library PDF belum dimuat. Muat ulang halaman.");
   const pdf = new window.jspdf.jsPDF({unit:"mm",format:"a4"});
   let y = 18;
   const kiri = 16;
   function teks(isi, ukuran = 11, tebal = false) {
-    pdf.setFont("helvetica",tebal ? "bold" : "normal");
-    pdf.setFontSize(ukuran);
-    const baris = pdf.splitTextToSize(String(isi),178);
+    pdf.setFont("helvetica",tebal ? "bold":"normal"); pdf.setFontSize(ukuran);
+    const baris = pdf.splitTextToSize(String(isi).replaceAll("—","-"),178);
     for (const b of baris) {
       if (y > 275) { pdf.addPage(); y = 18; }
-      pdf.text(b,kiri,y); y += ukuran * 0.46 + 1;
+      pdf.text(b,kiri,y); y += ukuran * .46 + 1;
     }
   }
-  teks("REKAP KEHADIRAN DAN JURNAL PKL",15,true);
-  teks("Nama siswa: " + nama); teks("Periode: " + bulan); y += 3;
-  teks("A. Rekap kehadiran",13,true);
-  statusHadir.forEach(s => teks(s[0].toUpperCase()+s.slice(1)+": "+rekap[s]+" hari"));
-  y += 4; teks("B. Jurnal kegiatan",13,true);
+  teks("REKAP JURNAL KEHADIRAN PKL",15,true);
+  teks("Nama siswa: " + nama); teks("Periode: " + bulan + " | Zona waktu: WIB"); y += 3;
+  teks("A. Ringkasan kehadiran",13,true);
+  STATUS_HADIR.forEach(s => teks(kapital(s)+": "+rekap.hadir[s]+" hari"));
+  teks("Hari hadir/terlambat tanpa jurnal: " + rekap.tanpaJurnal);
+  teks("Tanpa catatan presensi bukan berarti alfa.");
+  y += 4; teks("B. Ringkasan jurnal",13,true);
+  STATUS_JURNAL.forEach(s => teks(kapital(s)+": "+rekap.statusJurnal[s]+" jurnal"));
+  y += 4; teks("C. Rincian per tanggal",13,true);
+  if (!rekap.daftar.length) teks("Belum ada data periode ini.");
+  rekap.daftar.forEach(h => {
+    if (y > 250) { pdf.addPage(); y = 18; }
+    teks(formatTanggal(h.tanggal),11,true); teks(teksPresensi(h.absen)); teks("Jurnal: " + labelJurnal(h));
+    y += 3;
+  });
+  y += 4; teks("D. Isi jurnal kegiatan",13,true);
   if (!daftar.length) teks("Tidak ada jurnal pada periode ini.");
   daftar.forEach((j,i) => {
-    if (y > 250) { pdf.addPage(); y=18; }
-    teks(`${i+1}. ${j.tanggal} - ${j.judul}`,11,true);
-    teks(j.uraian); teks("Status: " + j.statusPersetujuan);
-    if (j.catatanPembimbing) teks("Catatan: " + j.catatanPembimbing);
+    if (y > 250) { pdf.addPage(); y = 18; }
+    teks((i+1)+". "+j.tanggal+" - "+j.judul,11,true);
+    teks(j.uraian); teks("Status: "+j.statusPersetujuan);
+    if (j.catatanPembimbing) teks("Catatan: "+j.catatanPembimbing);
     y += 4;
   });
   const total = pdf.getNumberOfPages();
-  for (let i=1;i<=total;i++) { pdf.setPage(i); pdf.setFontSize(9); pdf.setFont("helvetica","normal"); pdf.text(`Sistem Absensi PKL | Halaman ${i}/${total}`,kiri,287); }
-  pdf.save("rekap-pkl-"+bulan+".pdf");
+  for (let i=1;i<=total;i++) {
+    pdf.setPage(i); pdf.setFontSize(9); pdf.setFont("helvetica","normal");
+    pdf.text("Absensi PKL | Halaman "+i+"/"+total,kiri,287);
+  }
+  pdf.save("rekap-jurnal-"+bulan+".pdf");
 }
 
-// Penjaga halaman dari Wira. Isi baru muncul setelah akun dan peran diperiksa.
-const peran = {jurnal:["siswa"], persetujuan:["pembimbing","admin"], rekap:["siswa","pembimbing","admin"]};
+const peran = {jurnal:["siswa"],persetujuan:["pembimbing","admin"],rekap:["siswa","pembimbing","admin"]};
 ambil("btnKeluar").addEventListener("click", () => keluar().catch(gagal));
 jagaHalaman(peran[halaman], async profil => {
+  tutupLangganan();
   profilSaya = profil;
   ambil("memuat").hidden = true;
   ambil("isiHalaman").hidden = false;
   ambil("sapaan").textContent = "Halo, " + (profil.nama || profil.role);
   try {
     if (halaman === "jurnal") mulaiJurnal();
-    if (halaman === "persetujuan") mulaiPersetujuan();
+    if (halaman === "persetujuan") await mulaiPersetujuan();
     if (halaman === "rekap") await mulaiRekap();
   } catch(e) { gagal(e); }
 });

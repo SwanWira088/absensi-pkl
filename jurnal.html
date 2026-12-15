@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jurnal - Absensi PKL</title>
+  <title>Jurnal Kehadiran - Absensi PKL</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/jurnal.css">
 </head>
@@ -15,22 +15,40 @@
       <a href="jurnal.html" aria-current="page">Jurnal</a><a href="rekap.html">Rekap</a>
     </nav>
   </header>
-  <p class="pesan" id="memuat">Memeriksa akun...</p>
+  <p class="pesan jurnal-memuat" id="memuat" role="status">Memeriksa akun...</p>
   <main class="layar lebar modul-jurnal" id="isiHalaman" hidden>
-    <section class="kartu">
-      <p class="sub" id="sapaan"></p><h1>Jurnal Kegiatan</h1>
-      <p class="sub">Catat kegiatan PKL kamu hari ini.</p>
-      <form id="formJurnal">
-        <label for="tanggal">Tanggal</label><input id="tanggal" type="date" required>
-        <label for="judul">Judul kegiatan</label><input id="judul" maxlength="150" required placeholder="Contoh: Belajar HTML">
-        <label for="uraian">Uraian kegiatan</label><textarea id="uraian" rows="5" maxlength="5000" required placeholder="Ceritakan kegiatanmu..."></textarea>
-        <button id="btnSimpan" class="tombol utama" type="submit">Simpan jurnal</button>
-        <button id="btnBatal" class="tombol garis" type="button" hidden>Batal mengubah</button>
-      </form>
-      <p id="pesan" class="pesan" role="status"></p>
-      <h2>Riwayat jurnal saya</h2><div id="daftarJurnal" aria-live="polite">Memuat jurnal...</div>
-      <button id="btnKeluar" class="tombol teks">Keluar</button>
-    </section>
+    <div class="jurnal-kepala">
+      <div><p class="jurnal-sapaan" id="sapaan"></p><h1>Jurnal kehadiran</h1>
+      <p>Catat kegiatan PKL dan lihat keterkaitannya dengan presensi harian.</p></div>
+      <a href="rekap.html" class="tombol garis">Rekap bulanan</a>
+    </div>
+    <div class="jurnal-layout">
+      <section class="kartu jurnal-panel">
+        <h2 id="judulForm">Tulis jurnal</h2>
+        <form id="formJurnal">
+          <label for="tanggal">Tanggal kegiatan (WIB)</label><input id="tanggal" type="date" required>
+          <div id="statusTanggal" class="jurnal-presensi" role="status">Memuat presensi...</div>
+          <label for="judul">Judul kegiatan</label><input id="judul" maxlength="150" required placeholder="Contoh: Membuat halaman HTML">
+          <label for="uraian">Uraian kegiatan</label><textarea id="uraian" rows="6" maxlength="5000" required placeholder="Jelaskan pekerjaan yang dilakukan dan hasilnya."></textarea>
+          <p class="jurnal-hitung" id="karakter">0 / 5000</p>
+          <button id="btnSimpan" class="tombol utama" type="submit">Simpan jurnal</button>
+          <button id="btnBatal" class="tombol garis" type="button" hidden>Batal mengubah</button>
+        </form>
+        <p id="pesan" class="pesan" role="status"></p>
+      </section>
+      <section class="kartu jurnal-panel">
+        <h2>Riwayat jurnal saya</h2>
+        <div class="stat-jurnal" id="statJurnal" aria-label="Ringkasan jurnal"></div>
+        <div class="jurnal-filter">
+          <div><label for="filterBulan">Bulan (opsional)</label><input type="month" id="filterBulan"></div>
+          <div><label for="filterStatus">Status</label><select id="filterStatus"><option value="">Semua status</option><option value="menunggu">Menunggu</option><option value="disetujui">Disetujui</option><option value="perlu perbaikan">Perlu perbaikan</option></select></div>
+        </div>
+        <label for="cariJurnal">Cari jurnal</label><input type="search" id="cariJurnal" placeholder="Cari judul atau kegiatan">
+        <p class="jurnal-hasil" id="jumlahHasil"></p>
+        <div id="daftarJurnal" aria-live="polite">Memuat jurnal...</div>
+      </section>
+    </div>
+    <button id="btnKeluar" type="button" class="tombol teks">Keluar</button>
   </main>
   <script type="module" src="js/jurnal.js"></script>
 </body>

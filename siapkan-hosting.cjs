@@ -6,7 +6,7 @@ const tujuan = path.join(root, "hosting-pkl");
 const marker = path.join(tujuan, ".hasil-build-absensi-pkl");
 const file = ["index.html", "absen.html", "riwayat.html", "dashboard.html", "jurnal.html",
   "persetujuan-jurnal.html", "rekap.html", "admin.html", "css/style.css", "css/jurnal.css",
-  "js/auth.js", "js/firebase-config.js", "js/admin.js", "js/dashboard.js", "js/jurnal.js",
+  "js/auth.js", "js/firebase-config.js", "js/admin.js", "js/dashboard.js", "js/jurnal.js", "js/jurnal-data.js",
   "js/presensi.js", "js/riwayat.js", "js/tampilan.js"];
 const config = fs.readFileSync(path.join(root, "js/firebase-config.js"), "utf8");
 const cocok = config.match(/projectId\s*:\s*["']([^"']+)["']/);

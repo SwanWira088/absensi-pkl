@@ -1,16 +1,56 @@
-/* Tambahan khusus modul Ibra. style.css milik tim tidak diubah. */
-.modul-jurnal { padding: 0 12px; }
+/* Khusus divisi jurnal. Memakai warna dasar style.css tanpa mengubah desain tim. */
+.modul-jurnal.layar.lebar { max-width:1120px; padding:18px 24px 48px; }
+.jurnal-memuat { max-width:1040px; margin:16px auto; }
+.jurnal-kepala { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; margin-bottom:20px; }
+.jurnal-kepala h1 { margin:5px 0 8px; font-size:clamp(27px,4vw,39px); }
+.jurnal-kepala p { margin:0; }
+.jurnal-sapaan { color:var(--accent); font-size:14px; font-weight:700; }
+.jurnal-kepala .tombol { flex-shrink:0; }
+.jurnal-layout { display:grid; grid-template-columns:minmax(0, 0.85fr) minmax(0,1.15fr); gap:16px; align-items:start; }
+.jurnal-panel { min-width:0; padding:24px; background:#fff; }
+.jurnal-panel h2 { font-size:20px; margin:0 0 14px; letter-spacing:-.35px; }
+.jurnal-panel h2:not(:first-child) { margin-top:24px; }
 .modul-jurnal textarea, .modul-jurnal select {
-  width: 100%; padding: 12px 14px; border: 1.5px solid var(--garis);
-  border-radius: 10px; background: #fff; color: var(--teks); font: inherit;
+  width:100%; min-width:0; min-height:48px; padding:12px 14px; border:1px solid #8fa293;
+  border-radius:12px; background:#faf9f2; color:var(--ink); font:inherit;
 }
-.modul-jurnal textarea { resize: vertical; min-height: 100px; }
-.modul-jurnal textarea:focus, .modul-jurnal select:focus { outline: 3px solid rgba(36,67,107,.2); }
-.item-jurnal { padding: 16px; margin: 12px 0; border: 1px solid var(--garis); border-radius: 12px; overflow-wrap: anywhere; }
-.item-jurnal h3 { margin: 8px 0; color: var(--navy); }
-.item-jurnal p { white-space: pre-wrap; margin: 8px 0; }
-.item-jurnal .tag { display: inline-block; white-space: normal; }
-.item-jurnal .menunggu { background: #fef3c7; color: #854d0e; border-color: #a16207; }
-.item-jurnal .disetujui { background: #dcfce7; color: #166534; border-color: #15803d; }
-.item-jurnal .perlu-perbaikan { background: #ffedd5; color: #9a3412; border-color: #c2410c; }
-.catatan-jurnal { padding: 10px; background: var(--cream); border-radius: 8px; }
+.modul-jurnal textarea { resize:vertical; min-height:100px; }
+.modul-jurnal textarea:focus, .modul-jurnal select:focus { outline:3px solid rgba(40,104,92,.22); }
+.jurnal-presensi { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:11px 12px; margin:10px 0; font-size:13px; color:var(--ink); overflow-wrap:anywhere; }
+.jurnal-hitung, .jurnal-hasil { color:var(--muted); font-size:13px; margin:7px 0; }
+.jurnal-hitung { text-align:right; }
+.stat-jurnal { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:8px 0 16px; }
+.stat-kehadiran { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.stat-jurnal > div { min-width:0; padding:11px; border-radius:10px; background:var(--paper); border:1px solid var(--line); }
+.stat-jurnal > div:nth-child(2) { background:var(--sage); }
+.stat-jurnal > div:nth-child(3) { background:var(--sand); }
+.stat-jurnal span { display:block; color:var(--muted); font-size:12px; font-weight:600; overflow-wrap:anywhere; }
+.stat-jurnal strong { display:block; font-size:25px; font-variant-numeric:tabular-nums; }
+.jurnal-filter { display:flex; flex-wrap:wrap; align-items:end; gap:10px; }
+.jurnal-filter > div { flex:1 1 140px; min-width:0; }
+.jurnal-filter label { margin:0 0 6px; }
+.jurnal-filter .tombol { width:auto; margin:0; }
+.item-jurnal { padding:15px; margin:12px 0; border:1px solid var(--line); border-radius:12px; overflow-wrap:anywhere; }
+.item-jurnal h3 { font-size:18px; margin:10px 0 5px; color:var(--ink); }
+.item-jurnal p { white-space:pre-wrap; margin:8px 0; }
+.item-jurnal .badge { margin:0; font-size:12px; }
+.item-jurnal .menunggu { background:#fef3c7; color:#854d0e; }
+.item-jurnal .disetujui { background:#dcfce7; color:#166534; }
+.item-jurnal .perlu-perbaikan { background:#ffedd5; color:#9a3412; }
+.catatan-jurnal { padding:10px; background:var(--cream); border-radius:8px; }
+.jurnal-aksi { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.jurnal-aksi .tombol { flex:1 1 auto; min-height:42px; }
+.jurnal-kosong { margin:12px 0; padding:22px 12px; text-align:center; background:var(--paper); border-radius:10px; }
+.jurnal-tabel { overflow-x:auto; margin-top:10px; border:1px solid var(--line); border-radius:10px; }
+.jurnal-tabel table { width:100%; border-collapse:collapse; text-align:left; font-size:14px; }
+.jurnal-tabel th, .jurnal-tabel td { padding:11px; border-bottom:1px solid var(--line); min-width:96px; }
+.jurnal-tabel th { background:var(--sage); font-weight:650; }
+.jurnal-tabel tr:last-child td { border-bottom:0; }
+.jurnal-tabel .peringatan { color:var(--danger); font-weight:650; }
+@media(max-width:780px) {
+  .modul-jurnal.layar.lebar { padding:12px 12px 40px; }
+  .jurnal-layout { grid-template-columns:minmax(0,1fr); }
+  .jurnal-kepala { flex-direction:column; gap:12px; }
+  .jurnal-panel { padding:18px; }
+  .stat-kehadiran { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}

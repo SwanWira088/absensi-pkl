@@ -10,15 +10,25 @@
     <a class="merek" href="dashboard.html"><span class="logo">A</span> Absensi PKL</a>
     <nav class="menu" aria-label="Navigasi utama"><a href="dashboard.html">Dashboard</a><a href="persetujuan-jurnal.html" aria-current="page">Jurnal</a><a href="rekap.html">Rekap</a></nav>
   </header>
-  <p id="memuat" class="pesan">Memeriksa akun...</p>
+  <p id="memuat" class="pesan jurnal-memuat" role="status">Memeriksa akun...</p>
   <main id="isiHalaman" class="layar lebar modul-jurnal" hidden>
-    <section class="kartu">
-      <p class="sub" id="sapaan"></p><h1>Persetujuan Jurnal</h1><p class="sub">Periksa jurnal siswa yang masih menunggu.</p>
+    <div class="jurnal-kepala">
+      <div><p class="jurnal-sapaan" id="sapaan"></p><h1>Persetujuan jurnal</h1>
+      <p>Periksa kegiatan siswa beserta data kehadiran pada tanggalnya.</p></div>
+      <a href="rekap.html" class="tombol garis">Rekap bulanan</a>
+    </div>
+    <section class="kartu jurnal-panel">
+      <div class="stat-jurnal" id="statJurnal" aria-label="Ringkasan jurnal"></div>
+      <div class="jurnal-filter">
+        <div><label for="filterBulan">Bulan (opsional)</label><input type="month" id="filterBulan"></div>
+        <div><label for="filterStatus">Status</label><select id="filterStatus"><option value="">Semua status</option><option value="menunggu" selected>Menunggu</option><option value="disetujui">Disetujui</option><option value="perlu perbaikan">Perlu perbaikan</option></select></div>
+        <div><label for="cariJurnal">Cari jurnal atau siswa</label><input id="cariJurnal" type="search" placeholder="Nama siswa atau judul"></div>
+      </div>
       <p id="pesan" class="pesan" role="status"></p>
-      <h2>Jurnal menunggu (<span id="jumlahMenunggu">0</span>)</h2>
+      <h2>Daftar jurnal</h2><p class="jurnal-hasil" id="jumlahHasil"></p>
       <div id="daftarJurnal" aria-live="polite">Memuat jurnal...</div>
-      <button id="btnKeluar" class="tombol teks">Keluar</button>
     </section>
+    <button id="btnKeluar" type="button" class="tombol teks">Keluar</button>
   </main>
   <script type="module" src="js/jurnal.js"></script>
 </body>
