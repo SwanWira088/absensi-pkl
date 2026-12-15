@@ -1,0 +1,253 @@
+/* PENGATURAN DASAR WEBSITE
+
+   Mengatur warna, jenis tulisan, logo,
+   tombol, kolom input, dan bentuk kartu.
+   Digunakan oleh seluruh halaman website.
+*/
+
+/* WEBSITE ABSENSI PKL - UI/UX REISYA */
+
+/* 1. WARNA WEBSITE
+   Menyimpan warna agar bisa digunakan berulang kali. */
+
+:root {
+  --ink: #123c38;      /* Hijau tua */
+  --paper: #edece3;    /* Latar website */
+  --surface: #f6f4eb;  /* Latar kartu */
+  --accent: #28685c;   /* Hijau tambahan */
+  --muted: #52645b;    /* Tulisan pendukung */
+  --line: #cbd1c3;     /* Garis pinggir */
+  --gold: #f0b66f;     /* Emas */
+  --sage: #dce7d9;     /* Hijau muda */
+  --sand: #efe1ca;     /* Krem */
+  --cream: #f1e9da;
+  --mint: #b9d5bc;
+  --danger: #9e3535;   /* Merah */
+  --radius: 18px;
+
+  /* Gambar matahari untuk banner penyemangat */
+  --ikon-matahari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a36b22' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.5' fill='%23f0b66f'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2'/%3E%3C/svg%3E");
+}
+
+/* 2. PENGATURAN DASAR WEBSITE */
+
+/* Menghitung padding dan garis dalam ukuran kotak */
+* { box-sizing: border-box; }
+
+/* Menyembunyikan bagian yang belum ditampilkan */
+[hidden] { display: none !important; }
+
+/* Mengatur warna, ukuran, dan jenis tulisan website */
+body {
+  margin: 0;
+  min-height: 100vh;
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Mengatur jarak dan ukuran tulisan */
+h1, h2, p, ul { margin: 0 0 14px; }
+h1, h2 { line-height: 1.12; letter-spacing: -1px; }
+
+/* Clamp membuat ukuran tulisan mengikuti layar */
+h1 { font-size: clamp(30px, 5vw, 48px); font-weight: 720; }
+h2 { font-size: clamp(22px, 3vw, 32px); font-weight: 700; }
+
+p, .sub { color: var(--muted); }
+button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+
+/* Garis penanda saat menggunakan keyboard */
+:focus-visible { outline: 3px solid #a36b22; outline-offset: 3px; }
+.kecil { margin: 18px 0 0; font-size: 13px; color: var(--muted); }
+
+
+/* 3. LOGO WEBSITE */
+
+/* Flex membuat logo dan nama website sejajar */
+.merek {
+  display: flex; align-items: center; gap: 12px;
+  color: inherit; text-decoration: none;
+  font-size: 22px; font-weight: 760; letter-spacing: -.8px;
+}
+
+/* Kotak hijau berisi huruf A */
+.logo {
+  position: relative; flex: none;
+  display: grid; place-items: center;
+  width: 40px; height: 40px;
+  border-radius: 12px; background: var(--ink);
+  color: var(--paper); font-size: 20px; font-weight: 800;
+}
+
+/* After menambahkan titik emas tanpa mengubah HTML */
+.logo::after {
+  content: ""; position: absolute;
+  top: -3px; right: -3px;
+  width: 10px; height: 10px;
+  border-radius: 50%; background: var(--gold);
+}
+
+
+/* 4. TOMBOL WEBSITE
+   Padding = jarak dalam, border = garis pinggir,
+   border-radius = sudut membulat. */
+
+.tombol {
+  display: inline-flex; align-items: center;
+  justify-content: center; gap: 8px;
+  min-height: 46px; padding: 12px 18px;
+  background: var(--ink); color: white;
+  border: 1px solid var(--ink); border-radius: 11px;
+  font-weight: 650; text-decoration: none; cursor: pointer;
+  transition: background .2s, color .2s, transform .2s;
+}
+
+/* Hover adalah efek ketika terkena kursor */
+.tombol:hover { background: var(--accent); border-color: var(--accent); }
+
+/* Tombol mengecil sedikit ketika ditekan */
+.tombol:active:not(:disabled) { transform: scale(.98); }
+
+/* Tombol pudar ketika tidak bisa digunakan */
+.tombol:disabled { opacity: .5; cursor: not-allowed; }
+
+.tombol.besar { min-height: 58px; font-size: 18px; border-radius: 14px; }
+.tombol.garis { background: transparent; color: var(--ink); }
+.tombol.garis:hover { background: #dbe3d7; border-color: var(--ink); }
+
+/* Tombol yang berbentuk tulisan */
+.tombol.teks {
+  background: transparent; border-color: transparent;
+  color: var(--accent); text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tombol.teks:hover {
+  background: transparent; border-color: transparent; color: var(--ink);
+}
+
+a.teks {
+  display: inline-flex; align-items: center;
+  min-height: 46px; color: var(--accent);
+  font-weight: 650; text-underline-offset: 3px;
+}
+a.teks:hover { color: var(--ink); }
+
+
+/* 5. FORM DAN KOLOM INPUT */
+
+/* Label adalah tulisan di atas tempat mengetik */
+label { display: block; margin: 16px 0 6px; font-size: 14px; font-weight: 650; }
+form label:first-child { margin-top: 0; }
+
+/* Input adalah tempat memasukkan data */
+input {
+  width: 100%; min-width: 0; min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #8fa293; border-radius: 12px;
+  background: #faf9f2; color: var(--ink);
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+input::placeholder { color: #6b7c72; }
+input:hover { border-color: var(--accent); }
+
+/* Focus memberi tanda ketika kolom sedang dipilih */
+input:focus-visible {
+  outline: none; border-color: var(--accent);
+  background: white; box-shadow: 0 0 0 4px rgba(40, 104, 92, .16);
+}
+
+form .tombol {
+  width: 100%; margin-top: 22px;
+  box-shadow: 0 8px 16px -8px rgba(18, 60, 56, .5);
+}
+
+/* Menempatkan tombol Lihat di dalam kolom password */
+.pw { position: relative; }
+.pw input { padding-right: 84px; }
+
+.pw button {
+  position: absolute; top: 5px; right: 5px; bottom: 5px;
+  padding: 0 14px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--accent);
+  font-weight: 650; cursor: pointer;
+}
+
+.pw button:hover { background: #dbe3d7; color: var(--ink); }
+
+
+/* 6. PESAN DAN KARTU WEBSITE */
+
+.pesan {
+  min-height: 24px; margin: 14px 0 0;
+  font-size: 14px; color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* Memberikan kotak pada pesan yang tidak kosong */
+.pesan:not(:empty) {
+  padding: 10px 14px; border-radius: 10px; background: #e6ebe2;
+}
+
+/* Kartu adalah kotak tempat isi halaman */
+.kartu {
+  padding: 32px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  animation: masuk .4s ease both;
+}
+
+.kartu > .sub:first-child {
+  margin-bottom: 4px; font-size: 13px;
+  font-weight: 650; color: var(--accent);
+}
+
+.kartu h1 {
+  margin-bottom: 6px; font-size: clamp(26px, 6vw, 34px);
+  letter-spacing: -.8px;
+}
+
+.kartu h2 { margin-top: 28px; font-size: 20px; letter-spacing: -.3px; }
+
+/* Mengatur bentuk angka jam agar tidak bergeser */
+.jam {
+  color: var(--ink); font-size: 44px; font-weight: 720;
+  line-height: 1.1; letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.layar .jam {
+  margin: 14px 0; padding: 16px 20px; text-align: center;
+  background: var(--sage); border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+/* Badge adalah label kecil penanda status kehadiran */
+.badge {
+  display: inline-block; margin: 0 0 8px; padding: 4px 14px;
+  border-radius: 999px; background: #dce2d7;
+  color: var(--ink); font-size: 13px; font-weight: 700;
+}
+
+.badge.belum { color: var(--muted); }
+
+/* Hijau untuk hadir dan pesan berhasil */
+.badge.hadir, .badge.selesai, .badge.pulang,
+.pesan.ok, .pesan.sukses, .pesan.berhasil {
+  background: var(--sage); color: #1d5a45;
+}
+
+/* Krem untuk izin atau terlambat */
+.badge.izin, .badge.terlambat {
+  background: var(--sand); color: #7a4d12;
+}
+
+/* Merah untuk sakit, alfa, dan pesan gagal */
+.badge.sakit, .badge.alfa,
+.pesan.salah, .pesan.error, .pesan.gagal, .pesan.bad {
+  background: #f3dcd7; color: var(--danger);
+}
+
+
+    

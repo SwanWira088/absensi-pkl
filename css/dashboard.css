@@ -1,0 +1,22 @@
+/* HALAMAN DASHBOARD
+
+   Mengatur warna, ukuran, dan posisi
+   kotak ringkasan data kehadiran.
+*/
+/* Tiga kotak ringkasan pada dashboard */
+.ringkasan {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 12px; margin: 24px 0 8px;
+}
+
+.ringkasan div {
+  display: grid; gap: 4px; padding: 22px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.ringkasan div:nth-child(2) { background: var(--sage); }
+.ringkasan div:nth-child(3) { background: var(--sand); }
+.ringkasan span { font-size: 13px; color: var(--muted); }
+.ringkasan strong { font-size: 44px; line-height: 1.2; font-weight: 650; }
+

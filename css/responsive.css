@@ -1,0 +1,296 @@
+/* TAMPILAN RESPONSIVE
+
+   Menyesuaikan ukuran dan posisi elemen
+   ketika website dibuka di laptop,
+   tablet, atau HP.
+
+   Mengatur animasi dan kenyamanan pengguna.
+*/
+/* 16. ANIMASI WEBSITE
+   Membuat kartu muncul dengan gerakan halus. */
+
+@keyframes masuk {
+  from { opacity: .35; transform: translateY(7px); }
+  to { opacity: 1; transform: none; }
+}
+
+
+/* 17. RESPONSIVE WEBSITE
+   Media query menyesuaikan desain dengan ukuran layar.
+   min-width = lebar minimal.
+   max-width = lebar maksimal. */
+
+/* Riwayat menjadi tiga kolom pada layar lebar */
+@media (min-width: 1200px) {
+  #daftar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Informasi login pada tablet */
+@media (max-width: 900px) {
+  .peran { grid-template-columns: 1fr; gap: 0; }
+  .peran div { padding: 12px 0; }
+  .masuk { padding: 32px 20px; }
+  .masuk .kartu { padding: 24px; }
+}
+
+/* Membuat login lebih ringkas pada laptop */
+@media (min-width: 721px) {
+  .halaman { min-height: 100vh; min-height: 100dvh; }
+  .sampul { gap: 24px; padding: 30px 56px; }
+  .sampul .tanggal-besar { margin-bottom: 24px; }
+  .masuk { padding: 20px 32px; }
+  .masuk .kartu { padding: 26px 32px; }
+
+  .masuk .kartu::before {
+    width: 44px; height: 44px; background-size: 24px;
+    border-radius: 12px; margin-bottom: 12px;
+  }
+
+  .masuk h2 { margin-bottom: 6px; font-size: 30px; }
+  .masuk .sub { margin-bottom: 18px; }
+  .masuk #form-login { gap: 6px; }
+  .masuk label { margin-top: 8px; }
+  .masuk input { min-height: 48px; }
+  .masuk .pw #lihat { min-height: 40px; }
+
+  .masuk #tombol-masuk {
+    min-height: 48px; margin-top: 12px; padding: 10px 42px;
+  }
+
+  .masuk .pesan:empty { min-height: 0; margin: 0; padding: 0; }
+  .masuk .kecil { margin-top: 12px; padding-top: 12px; }
+}
+
+/* Mengurangi jarak login pada laptop berlayar pendek */
+@media (min-width: 721px) and (max-height: 700px) {
+  .sampul { padding: 24px 56px; gap: 20px; }
+  .masuk { padding: 16px 32px; }
+  .masuk .kartu { padding: 22px 32px; }
+  .sampul .jam-besar { font-size: 52px; }
+  .sampul .tanggal-besar { margin-bottom: 20px; }
+  .peran div { padding-top: 10px; }
+}
+
+/* Halaman absen dan riwayat pada laptop berlayar pendek */
+@media (min-width: 851px) and (max-height: 700px) {
+  body:has(#boxAbsen) .atas { padding: 8px 20px; }
+  #boxAbsen, .layar:has(#daftar) { padding: 4px 20px 10px; }
+  #boxAbsen .kartu, .kartu:has(> #daftar) { padding: 14px 20px; }
+  #boxAbsen .kartu { gap: 6px 16px; }
+
+  #sapaan { font-size: 25px; }
+  #boxAbsen #jam { font-size: 36px; padding: 12px; }
+  #boxAbsen #jam::before { margin-bottom: 5px; }
+
+  #boxAbsen .kartu::before, #riwayat li {
+    padding-top: 8px; padding-bottom: 8px;
+  }
+
+  #riwayat li::before { top: 8px; }
+  #btnKeluar { padding: 6px 14px; font-size: 12px; }
+
+  .kartu:has(> #daftar) > h1 {
+    padding-top: 12px; padding-bottom: 12px; font-size: 27px;
+  }
+
+  #daftar { gap: 8px; margin: 10px 0; }
+  #daftar li { min-height: 58px; padding-top: 8px; padding-bottom: 8px; }
+}
+
+
+/* 18. TAMPILAN TABLET DAN HP */
+
+/* Susunan absen berubah agar sesuai layar kecil */
+@media (max-width: 850px) {
+  .atas, body:has(#boxAbsen) .atas { padding: 12px 14px; }
+
+  #boxAbsen, .layar:has(#daftar) { padding: 4px 12px 16px; }
+  #boxAbsen .kartu, .kartu:has(> #daftar) { padding: 16px; border-radius: 16px; }
+
+  /* Tombol tetap sejajar dan riwayat pindah ke bawah */
+  #boxAbsen .kartu {
+    gap: 9px 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "role role"
+      "hello hello"
+      "date date"
+      "motivation motivation"
+      "clock clock"
+      "status detail"
+      "checkin checkout"
+      "label label"
+      "input input"
+      "actions actions"
+      "message message"
+      "historytitle historytitle"
+      "history history"
+      "exit exit";
+  }
+
+  #sapaan { font-size: 26px; }
+
+  #boxAbsen #tanggal {
+    font-size: 12px; justify-self: start; text-align: left;
+  }
+
+  /* Ukuran banner dan jam pada HP */
+  #boxAbsen .kartu::before {
+    padding: 10px 12px 10px 42px; margin: 0; font-size: 12px;
+    background-size: 21px; background-position: 12px center;
+  }
+
+  #boxAbsen #jam { padding: 16px 10px; font-size: 38px; border-radius: 12px; }
+  #boxAbsen #jam::before { margin-bottom: 6px; }
+  #status { font-size: 11px; }
+  #detailStatus { font-size: 11px; text-align: right; }
+
+  /* Menyesuaikan ukuran tombol dengan layar HP */
+  #btnCheckIn, #btnCheckOut, #btnIzin, #btnSakit {
+    min-width: 0; padding: 8px 6px;
+    font-size: 12px; line-height: 1.4;
+    border-radius: 9px; white-space: normal;
+  }
+
+  #keterangan { min-height: 44px; font-size: 16px; }
+  #keterangan::placeholder { font-size: 13px; }
+  #boxAbsen h2 { margin: 4px 0 0; padding: 12px; font-size: 15px; }
+
+  #riwayat { max-height: none; overflow-y: visible; }
+  #btnKeluar { margin: 4px 0 0; font-size: 12px; }
+
+  /* Menyesuaikan halaman riwayat pada layar kecil */
+  .kartu:has(> #daftar) > h1 {
+    padding: 24px 115px 24px 24px; margin-bottom: 12px;
+    font-size: clamp(24px, 4vw, 34px);
+  }
+
+  .kartu:has(> #daftar) > h1::before { margin-bottom: 10px; }
+  .kartu:has(> #daftar) > h1::after { width: 90px; height: 90px; }
+
+  .kartu:has(> #daftar) > h1 + .sub::after {
+    margin-top: 12px; padding: 12px 16px 12px 48px;
+  }
+
+  /* Daftar riwayat menjadi satu kolom */
+  #daftar { grid-template-columns: 1fr; gap: 8px; margin: 16px 0; }
+
+  #daftar li {
+    min-height: 60px; padding: 12px 16px 12px 64px; font-size: 14px;
+  }
+
+  #daftar li::before { width: 36px; height: 36px; left: 14px; background-size: 22px; }
+
+  .kartu:has(> #daftar) > a.teks {
+    min-height: 44px; margin-top: 6px; padding: 10px 18px;
+  }
+}
+
+
+/* 19. TAMPILAN KHUSUS HANDPHONE */
+
+@media (max-width: 720px) {
+  /* Login menjadi satu kolom */
+  .halaman { grid-template-columns: 1fr; min-height: 0; }
+  .sampul { gap: 20px; padding: 24px 20px 28px; }
+  .sampul .sub, .peran { display: none; }
+  .sampul .jam-besar { font-size: 40px; }
+  .sampul .tanggal-besar { margin-bottom: 18px; }
+  .sampul h1 { font-size: 28px; }
+
+  /* Memperkecil gambar ceklis pada HP */
+  .sampul::before { width: 300px; height: 300px; right: -30px; bottom: -70px; }
+
+  .masuk { padding: 28px 20px 40px; }
+  .masuk .kartu { padding: 26px; border-radius: 20px; }
+  .masuk h2 { font-size: 28px; }
+
+  .masuk .kartu::before {
+    width: 50px; height: 50px; background-size: 26px; margin-bottom: 18px;
+  }
+
+  .kartu { padding: 22px; }
+  .merek { font-size: 19px; }
+  .menu { width: 100%; }
+  .layar { padding: 8px 12px 40px; }
+
+  /* Dashboard disusun ke bawah */
+  .ringkasan { grid-template-columns: 1fr; }
+  .ringkasan div { padding: 18px; }
+
+  /* Menyesuaikan judul dan ikon riwayat */
+  .kartu:has(> #daftar) > h1 { padding: 20px 80px 20px 16px; font-size: 24px; }
+  .kartu:has(> #daftar) > h1::before { font-size: 11px; margin-bottom: 8px; }
+  .kartu:has(> #daftar) > h1::after { width: 65px; height: 65px; right: 8px; }
+
+  .kartu:has(> #daftar) > h1 + .sub::after {
+    padding: 12px 12px 12px 42px; background-size: 21px;
+    background-position: 11px center; font-size: 12px;
+  }
+
+  #daftar li { padding: 12px 10px 12px 50px; font-size: 13px; }
+
+  #daftar li::before {
+    width: 28px; height: 28px; left: 10px; background-size: 18px;
+  }
+
+  .kartu:has(> #daftar) > a.teks { width: 100%; }
+}
+
+/* Menu navigasi HP tetap tiga kolom sejajar */
+@media (max-width: 600px) {
+  body:has(#boxAbsen) .atas { gap: 10px; }
+
+  .menu {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%; gap: 4px;
+  }
+
+  body:has(#boxAbsen) .menu { border-radius: 12px; }
+  .menu a { padding: 6px 4px; font-size: 12px; text-align: center; }
+  body:has(#boxAbsen) .menu a { white-space: normal; }
+
+  body:has(#boxAbsen) .menu,
+  body:has(#daftar) .menu,
+  body:has(#boxAbsen) .menu a,
+  body:has(#daftar) .menu a { min-width: 0; }
+}
+
+/* Mengurangi jarak pada HP berukuran kecil */
+@media (max-width: 380px) {
+  #boxAbsen { padding: 4px 8px 12px; }
+  #boxAbsen .kartu { padding: 12px; gap: 8px; }
+  #sapaan { font-size: 23px; }
+  #boxAbsen #jam { font-size: 34px; }
+  #btnCheckIn, #btnCheckOut { font-size: 11px; gap: 4px; }
+  #btnKeluar { padding: 8px 12px; }
+}
+
+/* Menyesuaikan form pada HP yang lebih kecil lagi */
+@media (max-width: 360px) {
+  .jam { font-size: 36px; }
+  .dua-tombol { gap: 8px; }
+  .masuk { padding: 20px 12px 32px; }
+  .masuk .kartu { padding: 18px; }
+  .masuk #password { padding-right: 88px; }
+
+  .masuk #email, .masuk #password {
+    padding-left: 38px; background-position: 11px center;
+  }
+
+  .masuk .pw #lihat { min-width: 58px; padding: 0 8px; font-size: 11px; }
+}
+
+
+/* 20. KENYAMANAN PENGGUNA
+   Mematikan animasi jika pengguna tidak menginginkan gerakan. */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important; transition: none !important;
+  }
+
+  #daftar li:hover { transform: none; }
+}
+
+/* SELESAI - UI/UX REISYA */

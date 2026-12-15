@@ -1,0 +1,188 @@
+/* HALAMAN LOGIN
+   Bagian kiri: logo, jam, tanggal, dan gambar ceklis.
+   Bagian kanan: form email, password, dan tombol masuk.
+   Grid membagi halaman menjadi dua bagian.
+   Flex digunakan untuk merapikan posisi elemen.
+*/
+/* 7. HALAMAN LOGIN BAGIAN KIRI */
+
+/* Grid membagi halaman menjadi dua kolom */
+.halaman {
+  display: grid; grid-template-columns: 1.1fr 1fr;
+  min-height: 100vh; background: var(--paper);
+}
+
+/* Panel hijau berisi logo, jam, dan informasi */
+.sampul {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column;
+  justify-content: space-between;
+  gap: 48px; padding: 48px 56px;
+  background: var(--ink); color: var(--cream);
+}
+
+/* Gambar ceklis asli.
+   SVG adalah gambar yang dibuat menggunakan kode. */
+.sampul::before {
+  content: ""; position: absolute; z-index: -1;
+  width: 480px; height: 480px;
+  right: -40px; bottom: -60px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 12A20 20 0 1 0 52 32' fill='none' stroke='%23f1e9da' stroke-opacity='.12' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='m22 31 8 8 16-17' fill='none' stroke='%23b9d5bc' stroke-opacity='.20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='47' cy='15' r='1.7' fill='%23f0b66f' fill-opacity='.85'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.sampul p { color: #c9d9cb; }
+.sampul .merek { font-size: 20px; }
+.sampul .logo { background: var(--cream); color: var(--ink); }
+.sampul .isi { max-width: 440px; }
+
+/* Jam, tanggal, dan judul pada login */
+.sampul .jam-besar {
+  margin: 0 0 4px; color: var(--cream);
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: 600; line-height: 1; letter-spacing: -2px;
+}
+
+.sampul .tanggal-besar { margin: 0 0 36px; font-size: 15px; color: var(--mint); }
+
+.sampul h1 {
+  max-width: 18ch; margin: 0 0 16px; color: #f6f4eb;
+  font-size: clamp(30px, 3.2vw, 44px); line-height: 1.15;
+}
+
+.sampul .sub { max-width: 38ch; margin: 0; line-height: 1.6; }
+
+/* Tiga kolom informasi siswa, pembimbing, dan admin */
+.peran { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+.peran div {
+  display: grid; gap: 2px; padding-top: 14px;
+  border-top: 1px solid rgba(241, 233, 218, .22);
+}
+
+.peran strong { font-size: 15px; color: var(--cream); }
+.peran span { font-size: 13px; color: var(--mint); }
+
+
+/* 8. HALAMAN LOGIN BAGIAN KANAN */
+
+/* Meletakkan form login di tengah */
+.masuk {
+  display: flex; align-items: center; justify-content: center;
+  min-width: 0; padding: 48px 32px;
+}
+
+/* Kotak putih untuk login, dengan bayangan */
+.masuk .kartu {
+  width: 100%; min-width: 0; max-width: 460px;
+  padding: 36px; background: white; border-radius: 24px;
+  box-shadow: 0 12px 40px rgba(18, 60, 56, .07),
+              0 2px 6px rgba(18, 60, 56, .03);
+}
+
+/* Gambar gembok di atas tulisan Masuk */
+.masuk .kartu::before {
+  content: ""; display: block;
+  width: 56px; height: 56px;
+  margin-bottom: 20px; border-radius: 16px;
+  background: var(--sage) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2328685c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10' width='14' height='11' rx='3'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3M12 14v3'/%3E%3C/svg%3E") center / 29px no-repeat;
+  pointer-events: none;
+}
+
+.masuk h2 {
+  margin: 0 0 8px; color: var(--ink);
+  font-size: clamp(28px, 3vw, 34px);
+  font-weight: 800; line-height: 1.2; letter-spacing: -1.2px;
+}
+
+.masuk .sub { margin: 0 0 24px; font-size: 14px; font-weight: 400; line-height: 1.7; }
+
+/* Form disusun dari atas ke bawah */
+.masuk #form-login { display: flex; flex-direction: column; gap: 8px; }
+.masuk label { margin: 10px 0 2px; color: var(--ink); font-size: 13px; }
+.masuk #form-login label:first-child { margin-top: 0; }
+
+.masuk input {
+  min-height: 54px; background-color: #faf9f5;
+  border: 1px solid #a9b9aa; font-size: 16px; font-weight: 400;
+  transition: background-color .2s, border-color .2s, box-shadow .2s;
+}
+
+.masuk input::placeholder { font-size: 14px; }
+.masuk input:hover { border-color: var(--accent); }
+
+.masuk input:focus {
+  background-color: white; border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(40, 104, 92, .12);
+}
+
+/* Memberi ruang untuk ikon email dan password */
+.masuk #email, .masuk #password {
+  padding-left: 44px; background-size: 19px;
+  background-position: 14px center; background-repeat: no-repeat;
+}
+
+/* Ikon email */
+.masuk #email {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360796d' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='m3 7 9 6 9-6'/%3E%3C/svg%3E");
+}
+
+/* Ikon password */
+.masuk #password {
+  padding-right: 100px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360796d' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10' width='14' height='11' rx='3'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3M12 14v3'/%3E%3C/svg%3E");
+}
+
+.masuk .pw { width: 100%; }
+
+/* Ukuran dan posisi tombol Lihat password */
+.masuk .pw #lihat {
+  top: 4px; right: 4px; bottom: 4px;
+  min-width: 64px; min-height: 46px; padding: 0 10px;
+  font-size: 12px; font-weight: 700;
+  transition: background-color .2s;
+}
+
+.masuk .pw #lihat:hover:not(:disabled) {
+  background-color: var(--sage); color: var(--ink);
+}
+
+/* Tombol Masuk */
+.masuk #tombol-masuk {
+  position: relative; width: 100%; min-height: 54px;
+  margin-top: 16px; padding: 14px 42px; border-radius: 12px;
+  font-size: 15px; font-weight: 700;
+  box-shadow: 0 5px 15px rgba(18, 60, 56, .18);
+  transition: background-color .2s, border-color .2s, transform .2s, box-shadow .2s;
+}
+
+/* Gambar panah di sebelah kanan tombol Masuk */
+.masuk #tombol-masuk::after {
+  content: ""; position: absolute; right: 18px; top: 50%;
+  width: 19px; height: 19px; transform: translateY(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16m-6-6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none; transition: right .2s;
+}
+
+.masuk #tombol-masuk:hover:not(:disabled) {
+  background: var(--accent); border-color: var(--accent);
+  box-shadow: 0 7px 18px rgba(18, 60, 56, .22);
+}
+
+.masuk #tombol-masuk:hover:not(:disabled)::after { right: 14px; }
+
+.masuk #tombol-masuk:disabled {
+  background: var(--ink); border-color: var(--ink);
+  box-shadow: none; cursor: not-allowed;
+}
+
+/* Pesan login dan informasi lupa password */
+.masuk .pesan { margin-top: 6px; font-size: 13px; line-height: 1.6; }
+
+.masuk .kecil {
+  margin-top: 16px; padding-top: 18px;
+  border-top: 1px solid var(--line); color: var(--muted);
+  font-size: 12px; font-weight: 500;
+  text-align: center; line-height: 1.7;
+}
+
+

@@ -1,0 +1,64 @@
+/* NAVIGASI WEBSITE
+
+   Mengatur posisi dan ukuran menu Absen,
+   Riwayat, dan Dashboard serta ukuran
+   halaman dan susunan tombol umum.
+*/
+/* 9. NAVIGASI WEBSITE
+   Mengatur ukuran menu Absen, Riwayat, dan Dashboard. */
+
+.atas {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 14px; width: 100%; max-width: none;
+  margin: 0 auto; padding: 10px 24px;
+}
+
+/* Mendorong menu ke sebelah kanan */
+.atas .merek { margin-right: auto; }
+
+.menu {
+  display: flex; gap: 6px; padding: 4px;
+  border-radius: 14px; background: #dce2d7;
+  overflow-x: auto; scrollbar-width: none;
+}
+
+.menu::-webkit-scrollbar { display: none; }
+
+.menu a {
+  flex: 1 0 auto; display: inline-flex;
+  align-items: center; justify-content: center;
+  min-height: 40px; padding: 0 16px;
+  font-size: 16px; border-radius: 10px;
+  color: var(--ink); font-weight: 650; text-decoration: none;
+  transition: background .2s, color .2s;
+}
+
+.menu a:hover { background: #cfd8cb; }
+
+/* Menu yang sedang dibuka diberi warna hijau.
+   :has() memilih halaman berdasarkan isi HTML-nya. */
+.menu a[aria-current="page"],
+.menu a.aktif,
+body:has(#boxAbsen) .menu a[href="absen.html"],
+body:has(#daftar) .menu a[href="riwayat.html"] {
+  background: var(--ink); color: white;
+}
+
+
+/* 10. HALAMAN DALAM DAN DASHBOARD */
+
+.layar { max-width: 520px; margin: 0 auto; padding: 12px 16px 48px; }
+.layar.lebar { max-width: 880px; }
+.layar:not(.lebar) .kartu > .tombol:not(.teks) { width: 100%; }
+
+.layar .kartu > .tombol { margin-top: 10px; }
+.layar .kartu > .tombol.teks { margin-top: 18px; }
+.layar .kartu > .tombol.besar { margin-top: 4px; }
+
+/* Membuat dua tombol berdampingan */
+.dua-tombol {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-top: 12px;
+}
+.dua-tombol .tombol { width: 100%; }
+

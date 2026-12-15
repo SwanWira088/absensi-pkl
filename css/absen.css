@@ -1,0 +1,287 @@
+/* HALAMAN ABSENSI SISWA
+
+   Mengatur sapaan, tanggal, jam,
+   banner penyemangat, tombol absensi,
+   riwayat lima hari, dan tombol keluar.
+
+   Beberapa aturan kartu dan banner
+   juga digunakan pada halaman riwayat.
+*/
+/* Menghilangkan bulatan dan merapikan daftar riwayat */
+.riwayat { margin: 6px 0 18px; padding: 0; list-style: none; }
+
+.riwayat li {
+  display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between;
+  gap: 4px 12px; padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px; overflow-wrap: anywhere;
+}
+
+.riwayat li:last-child { border-bottom: 0; }
+.riwayat li span { color: var(--muted); }
+
+
+/* 11. HALAMAN ABSENSI SISWA */
+
+/* Memperlebar halaman agar pinggirannya tidak terlalu luas */
+#boxAbsen, .layar:has(#daftar) {
+  width: 100%; max-width: none; margin: 0 auto;
+}
+
+body:has(#boxAbsen) .atas { padding: 12px 24px; }
+#boxAbsen { padding: 4px 24px 12px; }
+
+/* Pengaturan kartu yang dipakai halaman siswa dan riwayat */
+#boxAbsen .kartu, .kartu:has(> #daftar) {
+  width: 100%; min-width: 0; padding: 18px 24px;
+  background: #fdfdf9; border-radius: 20px;
+}
+
+/* Grid menentukan letak setiap bagian.
+   Absen di kiri, riwayat di kanan,
+   tombol Keluar di kanan bawah. */
+#boxAbsen .kartu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.65fr);
+  grid-template-areas:
+    "role role role"
+    "hello hello date"
+    "motivation motivation motivation"
+    "clock clock historytitle"
+    "status detail history"
+    "checkin checkout history"
+    "label label history"
+    "input input history"
+    "actions actions history"
+    "message message exit";
+
+  gap: 8px 18px; align-items: start;
+  box-shadow: 0 8px 32px rgba(18, 60, 56, .06);
+}
+
+#boxAbsen .kartu > * { min-width: 0; }
+
+/* Tulisan kecil Halaman Siswa */
+#boxAbsen .kartu > .sub:first-child,
+.kartu:has(> #daftar) > .sub:first-child {
+  color: var(--accent); font-size: 11px;
+  font-weight: 750; text-transform: uppercase; letter-spacing: 1.8px;
+}
+
+#boxAbsen .kartu > .sub:first-child {
+  grid-area: role; margin: 0; align-self: center;
+}
+
+/* Sapaan nama siswa */
+#sapaan {
+  grid-area: hello; margin: 0; font-size: 28px;
+  font-weight: 750; line-height: 1.2; letter-spacing: -1.2px;
+  overflow-wrap: anywhere;
+}
+
+/* Tanggal pada bagian kanan atas */
+#boxAbsen #tanggal {
+  grid-area: date; align-self: center; justify-self: end;
+  margin: 0; text-align: right; font-size: 13px;
+}
+
+/* Desain banner penyemangat kedua halaman */
+#boxAbsen .kartu::before,
+.kartu:has(> #daftar) > h1 + .sub::after {
+  display: block; background-color: var(--sand);
+  color: #684e2e; font-size: 13px; font-weight: 650; line-height: 1.5;
+  background-image: var(--ikon-matahari);
+  background-position: 14px center; background-repeat: no-repeat;
+}
+
+/* Before menambahkan tulisan tanpa mengubah HTML */
+#boxAbsen .kartu::before {
+  content: "Satu langkah kecil hari ini, satu langkah lebih dekat dengan impianmu!";
+  grid-area: motivation;
+  padding: 10px 16px 10px 48px; margin: 0 0 4px;
+  border: 1px solid #e5d5bc; border-radius: 10px;
+  background-size: 23px;
+}
+
+
+/* 12. JAM DAN STATUS KEHADIRAN */
+
+/* Linear-gradient membuat perpaduan dua warna hijau */
+#boxAbsen #jam {
+  grid-area: clock; position: relative;
+  isolation: isolate; overflow: hidden;
+  margin: 0; padding: 16px 12px;
+  background: linear-gradient(135deg, #123c38, #28685c);
+  border: none; border-radius: 14px;
+  color: var(--cream); text-align: center;
+  font-size: 42px; font-weight: 750; line-height: 1.1;
+  letter-spacing: -1.5px; font-variant-numeric: tabular-nums;
+  box-shadow: 0 8px 20px rgba(18, 60, 56, .12);
+}
+
+#boxAbsen #jam::before {
+  content: "WAKTU SEKARANG"; display: block;
+  margin-bottom: 7px; color: #dce7d9;
+  font-size: 10px; font-weight: 600; letter-spacing: 2px;
+}
+
+/* Gambar ceklis pada kotak jam */
+#boxAbsen #jam::after {
+  content: ""; position: absolute; z-index: -1;
+  width: 125px; height: 125px;
+  right: -12px; bottom: -22px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 12A20 20 0 1 0 52 32' fill='none' stroke='%23f1e9da' stroke-opacity='.18' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='m22 31 8 8 16-17' fill='none' stroke='%23b9d5bc' stroke-opacity='.35' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='47' cy='15' r='1.7' fill='%23f0b66f'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* Label status absen dan informasi jam masuk/pulang */
+#status {
+  grid-area: status; justify-self: start; align-self: center;
+  max-width: 100%; margin: 0; padding: 5px 12px;
+  font-size: 12px; font-weight: 700; border-radius: 30px;
+  overflow-wrap: anywhere;
+}
+
+#detailStatus {
+  grid-area: detail; align-self: center; margin: 0;
+  font-size: 12px; line-height: 1.4; overflow-wrap: anywhere;
+}
+
+#detailStatus:empty { display: none; }
+
+
+/* 13. TOMBOL ABSEN, IZIN, DAN SAKIT */
+
+/* Pengaturan ukuran yang sama cukup ditulis sekali */
+#btnCheckIn, #btnCheckOut, #btnIzin, #btnSakit {
+  width: 100%; min-height: 46px; border-radius: 10px; font-size: 13px;
+}
+
+#btnCheckIn, #btnCheckOut { margin: 0; padding: 8px 10px; font-weight: 700; }
+
+/* Tombol masuk PKL */
+#btnCheckIn {
+  grid-area: checkin; background: var(--accent);
+  border-color: var(--accent); color: white;
+  box-shadow: 0 5px 12px rgba(40, 104, 92, .15);
+}
+
+#btnCheckIn:hover:not(:disabled) {
+  background: var(--ink); border-color: var(--ink);
+}
+
+/* Ikon ceklis pada tombol check-in */
+#btnCheckIn::before {
+  content: ""; flex-shrink: 0; width: 16px; height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4 4L19 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Tombol pulang PKL */
+#btnCheckOut {
+  grid-area: checkout; background: white;
+  border: 1px solid #8fa293; color: var(--ink);
+}
+
+#btnCheckOut:hover:not(:disabled) { background: var(--sage); }
+
+/* Kolom untuk menuliskan alasan izin atau sakit */
+label[for="keterangan"] {
+  grid-area: label; margin: 3px 0 0; color: var(--ink); font-size: 13px;
+}
+
+#keterangan {
+  grid-area: input; width: 100%; max-width: 100%; min-height: 46px;
+  padding: 10px 12px; margin: 0; background: #faf9f5;
+  border: 1px solid #a9b9aa; border-radius: 10px; font-size: 14px;
+}
+
+#keterangan:focus { background: white; border-color: var(--accent); }
+
+/* Dua tombol izin dan sakit dibuat sejajar */
+#boxAbsen .dua-tombol {
+  grid-area: actions; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px; margin: 0;
+}
+
+#btnIzin, #btnSakit { padding: 8px 12px; }
+
+/* Krem untuk izin dan merah muda untuk sakit */
+#btnIzin { background: #efe1ca; border: 1px solid #e2d0b0; color: #7a4d12; }
+#btnIzin:hover:not(:disabled) { background: #e5d0ae; }
+
+#btnSakit { background: #f3dcd7; border: 1px solid #e7c5be; color: #9e3535; }
+#btnSakit:hover:not(:disabled) { background: #edccc5; }
+
+
+/* 14. RIWAYAT LIMA HARI PADA HALAMAN ABSEN */
+
+#boxAbsen h2 {
+  grid-area: historytitle; margin: 0; padding: 12px 14px;
+  background: #e5ece1; border-radius: 10px;
+  color: var(--ink); font-size: 16px; font-weight: 750; letter-spacing: -.4px;
+}
+
+/* Membatasi tinggi kotak riwayat agar halaman ringkas */
+#riwayat {
+  grid-area: history; align-self: stretch; min-height: 0;
+  max-height: 260px;
+  max-height: clamp(160px, calc(100dvh - 340px), 300px);
+  margin: 0; padding: 8px; background: #f4f6f0;
+  border: 1px solid var(--line); border-radius: 10px;
+  overflow-y: auto; scrollbar-width: thin;
+  scrollbar-color: #b9c9b8 transparent;
+}
+
+/* Bentuk dasar kartu daftar kehadiran */
+#riwayat li, #daftar li { position: relative; min-width: 0; background: white; }
+
+#riwayat li {
+  margin: 0 0 6px; padding: 10px 10px 10px 36px;
+  border: 1px solid #dfe6dc; border-radius: 10px;
+  font-size: 12px; line-height: 1.4; transition: background .2s;
+}
+
+/* Ikon kalender kecil */
+#riwayat li::before {
+  content: ""; position: absolute;
+  top: 10px; left: 9px; width: 18px; height: 18px; border-radius: 5px;
+  background: #dce7d9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2328685c' stroke-width='1.7' stroke-linecap='round'%3E%3Crect x='4' y='5' width='16' height='15' rx='3'/%3E%3Cpath d='M8 3v4M16 3v4M4 10h16M8 14h2M14 14h2'/%3E%3C/svg%3E") center / 13px no-repeat;
+}
+
+#riwayat li:last-child { margin-bottom: 0; border-bottom: 1px solid #dfe6dc; }
+#riwayat li:hover { background: #eef3eb; }
+
+/* Pesan setelah melakukan absensi */
+#boxAbsen #pesan {
+  grid-area: message; margin: 0;
+  font-size: 12px; line-height: 1.4; overflow-wrap: anywhere;
+}
+
+/* Pesan kosong tidak mengambil ruang */
+#boxAbsen #pesan:empty { display: none; min-height: 0; padding: 0; }
+#boxAbsen #pesan:not(:empty) { padding: 8px 12px; }
+
+/* Tombol Keluar berada di kanan bawah kartu */
+#btnKeluar {
+  grid-area: exit; position: static;
+  justify-self: end; align-self: end; width: auto;
+  margin: 0; padding: 8px 16px;
+  background: #fff9f7; border: 1px solid #c9a6a6; border-radius: 10px;
+  color: var(--danger); font-size: 13px; text-decoration: none;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+
+/* Gambar ikon keluar */
+#btnKeluar::before {
+  content: ""; display: inline-block; flex-shrink: 0;
+  width: 18px; height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239e3535' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 17l5-5-5-5M15 12H3M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+
+#btnKeluar:hover:not(:disabled) {
+  background: #f3dcd7; border-color: var(--danger); color: var(--danger);
+}
+
+
