@@ -12,13 +12,13 @@
   min-height: 100vh; background: var(--paper);
 }
 
-/* Panel hijau berisi logo, jam, dan informasi */
+/* Panel Royal Blue berisi logo, jam, dan informasi */
 .sampul {
   position: relative; overflow: hidden; isolation: isolate;
   display: flex; flex-direction: column;
   justify-content: space-between;
   gap: 48px; padding: 48px 56px;
-  background: var(--ink); color: var(--cream);
+  background: #014BAA; color: #F8F3F0;
 }
 
 /* Gambar ceklis asli.
@@ -27,12 +27,13 @@
   content: ""; position: absolute; z-index: -1;
   width: 480px; height: 480px;
   right: -40px; bottom: -60px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 12A20 20 0 1 0 52 32' fill='none' stroke='%23f1e9da' stroke-opacity='.12' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='m22 31 8 8 16-17' fill='none' stroke='%23b9d5bc' stroke-opacity='.20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='47' cy='15' r='1.7' fill='%23f0b66f' fill-opacity='.85'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: url("../assets/presence-mark.svg") center / contain no-repeat;
+  filter: brightness(0) invert(1); opacity: .12;
 }
 
-.sampul p { color: #c9d9cb; }
-.sampul .merek { font-size: 20px; }
-.sampul .logo { background: var(--cream); color: var(--ink); }
+.sampul p { color: #E5EFFF; }
+.sampul .merek { font-size: 20px; color: #F8F3F0; }
+.sampul .logo { background: #F8F3F0; padding: 2px; }
 .sampul .isi { max-width: 440px; }
 
 /* Jam, tanggal, dan judul pada login */
@@ -45,7 +46,7 @@
 .sampul .tanggal-besar { margin: 0 0 36px; font-size: 15px; color: var(--mint); }
 
 .sampul h1 {
-  max-width: 18ch; margin: 0 0 16px; color: #f6f4eb;
+  max-width: 18ch; margin: 0 0 16px; color: #F8F3F0;
   font-size: clamp(30px, 3.2vw, 44px); line-height: 1.15;
 }
 
@@ -56,7 +57,7 @@
 
 .peran div {
   display: grid; gap: 2px; padding-top: 14px;
-  border-top: 1px solid rgba(241, 233, 218, .22);
+  border-top: 1px solid rgba(248, 243, 240, .22);
 }
 
 .peran strong { font-size: 15px; color: var(--cream); }
@@ -75,8 +76,8 @@
 .masuk .kartu {
   width: 100%; min-width: 0; max-width: 460px;
   padding: 36px; background: white; border-radius: 24px;
-  box-shadow: 0 12px 40px rgba(18, 60, 56, .07),
-              0 2px 6px rgba(18, 60, 56, .03);
+  box-shadow: 0 12px 40px rgba(1, 75, 170, .07),
+              0 2px 6px rgba(1, 75, 170, .03);
 }
 
 /* Gambar gembok di atas tulisan Masuk */
@@ -84,7 +85,7 @@
   content: ""; display: block;
   width: 56px; height: 56px;
   margin-bottom: 20px; border-radius: 16px;
-  background: var(--sage) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2328685c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10' width='14' height='11' rx='3'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3M12 14v3'/%3E%3C/svg%3E") center / 29px no-repeat;
+  background: #E3EDFB url("../assets/presence-mark.svg") center / 29px no-repeat;
   pointer-events: none;
 }
 
@@ -102,8 +103,8 @@
 .masuk #form-login label:first-child { margin-top: 0; }
 
 .masuk input {
-  min-height: 54px; background-color: #faf9f5;
-  border: 1px solid #a9b9aa; font-size: 16px; font-weight: 400;
+  min-height: 54px; background-color: #FFFCFA;
+  border: 1px solid #91A8C5; font-size: 16px; font-weight: 400;
   transition: background-color .2s, border-color .2s, box-shadow .2s;
 }
 
@@ -112,7 +113,7 @@
 
 .masuk input:focus {
   background-color: white; border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgba(40, 104, 92, .12);
+  box-shadow: 0 0 0 4px rgba(1, 75, 170, .12);
 }
 
 /* Memberi ruang untuk ikon email dan password */
@@ -123,13 +124,13 @@
 
 /* Ikon email */
 .masuk #email {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360796d' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='m3 7 9 6 9-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23425C78' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='m3 7 9 6 9-6'/%3E%3C/svg%3E");
 }
 
 /* Ikon password */
 .masuk #password {
   padding-right: 100px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360796d' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10' width='14' height='11' rx='3'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3M12 14v3'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23425C78' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10' width='14' height='11' rx='3'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3M12 14v3'/%3E%3C/svg%3E");
 }
 
 .masuk .pw { width: 100%; }
@@ -151,7 +152,7 @@
   position: relative; width: 100%; min-height: 54px;
   margin-top: 16px; padding: 14px 42px; border-radius: 12px;
   font-size: 15px; font-weight: 700;
-  box-shadow: 0 5px 15px rgba(18, 60, 56, .18);
+  box-shadow: 0 5px 15px rgba(1, 75, 170, .18);
   transition: background-color .2s, border-color .2s, transform .2s, box-shadow .2s;
 }
 
@@ -164,8 +165,8 @@
 }
 
 .masuk #tombol-masuk:hover:not(:disabled) {
-  background: var(--accent); border-color: var(--accent);
-  box-shadow: 0 7px 18px rgba(18, 60, 56, .22);
+  background: #123258; border-color: #123258;
+  box-shadow: 0 7px 18px rgba(1, 75, 170, .22);
 }
 
 .masuk #tombol-masuk:hover:not(:disabled)::after { right: 14px; }

@@ -7,26 +7,28 @@
 
 /* WEBSITE ABSENSI PKL - UI/UX REISYA */
 
+/* Warna tetap: Royal Blue #014BAA dan Light Cream #F8F3F0. */
 /* 1. WARNA WEBSITE
    Menyimpan warna agar bisa digunakan berulang kali. */
 
 :root {
-  --ink: #123c38;      /* Hijau tua */
-  --paper: #edece3;    /* Latar website */
-  --surface: #f6f4eb;  /* Latar kartu */
-  --accent: #28685c;   /* Hijau tambahan */
-  --muted: #52645b;    /* Tulisan pendukung */
-  --line: #cbd1c3;     /* Garis pinggir */
-  --gold: #f0b66f;     /* Emas */
-  --sage: #dce7d9;     /* Hijau muda */
+  --ink: #123258;      /* Biru tua untuk tulisan */
+  --paper: #F8F3F0;    /* Latar website */
+  --surface: #FFFCFA;  /* Latar kartu */
+  --accent: #014BAA;   /* Biru utama */
+  --muted: #425C78;    /* Tulisan pendukung */
+  --line: #C4D2E4;     /* Garis pinggir */
+  --gold: #B9D7FF;     /* Biru terang */
+  --sage: #E3EDFB;     /* Biru muda */
   --sand: #efe1ca;     /* Krem */
-  --cream: #f1e9da;
-  --mint: #b9d5bc;
+  --cream: #F8F3F0;
+  --mint: #D6E7FF;
   --danger: #9e3535;   /* Merah */
   --radius: 18px;
+  color-scheme: light;
 
   /* Gambar matahari untuk banner penyemangat */
-  --ikon-matahari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a36b22' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.5' fill='%23f0b66f'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2'/%3E%3C/svg%3E");
+  --ikon-matahari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23014BAA' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.5' fill='%23B9D7FF'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2'/%3E%3C/svg%3E");
 }
 
 /* 2. PENGATURAN DASAR WEBSITE */
@@ -59,7 +61,7 @@ button, input { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 
 /* Garis penanda saat menggunakan keyboard */
-:focus-visible { outline: 3px solid #a36b22; outline-offset: 3px; }
+:focus-visible { outline: 3px solid #014BAA; outline-offset: 3px; }
 .kecil { margin: 18px 0 0; font-size: 13px; color: var(--muted); }
 
 
@@ -68,27 +70,19 @@ button, a { -webkit-tap-highlight-color: transparent; }
 /* Flex membuat logo dan nama website sejajar */
 .merek {
   display: flex; align-items: center; gap: 12px;
-  color: inherit; text-decoration: none;
+  color: #014BAA; text-decoration: none;
   font-size: 22px; font-weight: 760; letter-spacing: -.8px;
 }
 
-/* Kotak hijau berisi huruf A */
+/* Logo resmi Presence Yadika */
 .logo {
-  position: relative; flex: none;
-  display: grid; place-items: center;
-  width: 40px; height: 40px;
-  border-radius: 12px; background: var(--ink);
-  color: var(--paper); font-size: 20px; font-weight: 800;
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 11px;
 }
-
-/* After menambahkan titik emas tanpa mengubah HTML */
-.logo::after {
-  content: ""; position: absolute;
-  top: -3px; right: -3px;
-  width: 10px; height: 10px;
-  border-radius: 50%; background: var(--gold);
-}
-
 
 /* 4. TOMBOL WEBSITE
    Padding = jarak dalam, border = garis pinggir,
@@ -98,14 +92,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
   display: inline-flex; align-items: center;
   justify-content: center; gap: 8px;
   min-height: 46px; padding: 12px 18px;
-  background: var(--ink); color: white;
-  border: 1px solid var(--ink); border-radius: 11px;
+  background: #014BAA; color: #F8F3F0;
+  border: 1px solid #014BAA; border-radius: 11px;
   font-weight: 650; text-decoration: none; cursor: pointer;
   transition: background .2s, color .2s, transform .2s;
 }
 
 /* Hover adalah efek ketika terkena kursor */
-.tombol:hover { background: var(--accent); border-color: var(--accent); }
+.tombol:hover { background: #123258; border-color: #123258; }
 
 /* Tombol mengecil sedikit ketika ditekan */
 .tombol:active:not(:disabled) { transform: scale(.98); }
@@ -115,7 +109,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .tombol.besar { min-height: 58px; font-size: 18px; border-radius: 14px; }
 .tombol.garis { background: transparent; color: var(--ink); }
-.tombol.garis:hover { background: #dbe3d7; border-color: var(--ink); }
+.tombol.garis:hover { background: #DFEAF9; border-color: var(--ink); }
 
 /* Tombol yang berbentuk tulisan */
 .tombol.teks {
@@ -145,23 +139,23 @@ form label:first-child { margin-top: 0; }
 input {
   width: 100%; min-width: 0; min-height: 48px;
   padding: 12px 14px;
-  border: 1px solid #8fa293; border-radius: 12px;
-  background: #faf9f2; color: var(--ink);
+  border: 1px solid #91A8C5; border-radius: 12px;
+  background: #FFFCFA; color: var(--ink);
   transition: border-color .2s, box-shadow .2s, background .2s;
 }
 
-input::placeholder { color: #6b7c72; }
+input::placeholder { color: #536C87; }
 input:hover { border-color: var(--accent); }
 
 /* Focus memberi tanda ketika kolom sedang dipilih */
 input:focus-visible {
   outline: none; border-color: var(--accent);
-  background: white; box-shadow: 0 0 0 4px rgba(40, 104, 92, .16);
+  background: white; box-shadow: 0 0 0 4px rgba(1, 75, 170, .16);
 }
 
 form .tombol {
   width: 100%; margin-top: 22px;
-  box-shadow: 0 8px 16px -8px rgba(18, 60, 56, .5);
+  box-shadow: 0 8px 16px -8px rgba(1, 75, 170, .5);
 }
 
 /* Menempatkan tombol Lihat di dalam kolom password */
@@ -175,7 +169,7 @@ form .tombol {
   font-weight: 650; cursor: pointer;
 }
 
-.pw button:hover { background: #dbe3d7; color: var(--ink); }
+.pw button:hover { background: #DFEAF9; color: var(--ink); }
 
 
 /* 6. PESAN DAN KARTU WEBSITE */
@@ -188,7 +182,7 @@ form .tombol {
 
 /* Memberikan kotak pada pesan yang tidak kosong */
 .pesan:not(:empty) {
-  padding: 10px 14px; border-radius: 10px; background: #e6ebe2;
+  padding: 10px 14px; border-radius: 10px; background: #E3EDFB;
 }
 
 /* Kartu adalah kotak tempat isi halaman */
@@ -226,7 +220,7 @@ form .tombol {
 /* Badge adalah label kecil penanda status kehadiran */
 .badge {
   display: inline-block; margin: 0 0 8px; padding: 4px 14px;
-  border-radius: 999px; background: #dce2d7;
+  border-radius: 999px; background: #E3EDFB;
   color: var(--ink); font-size: 13px; font-weight: 700;
 }
 
@@ -235,7 +229,7 @@ form .tombol {
 /* Hijau untuk hadir dan pesan berhasil */
 .badge.hadir, .badge.selesai, .badge.pulang,
 .pesan.ok, .pesan.sukses, .pesan.berhasil {
-  background: var(--sage); color: #1d5a45;
+  background: #DCFCE7; color: #166534;
 }
 
 /* Krem untuk izin atau terlambat */

@@ -1,22 +1,22 @@
 /* WEBSITE ABSENSI PKL - UI/UX REISYA */
 
 /* Pengaturan dasar website */
-@import url("dasar.css");
+@import url("dasar.css?v=20261215-2");
 
 /* Tampilan halaman login */
-@import url("login.css");
+@import url("login.css?v=20261215-2");
 
 /* Tampilan menu navigasi */
-@import url("navigasi.css");
+@import url("navigasi.css?v=20261215-2");
 
 /* Tampilan dashboard */
-@import url("dashboard.css");
+@import url("dashboard.css?v=20261215-2");
 
 /* Tampilan absensi siswa */
-@import url("absen.css");
+@import url("absen.css?v=20261215-2");
 
 /* Tampilan riwayat kehadiran */
-@import url("riwayat.css");
+@import url("riwayat.css?v=20261215-2");
 
 /* Menyesuaikan tampilan laptop dan HP */
-@import url("responsive.css");
+@import url("responsive.css?v=20261215-2");

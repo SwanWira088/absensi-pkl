@@ -410,7 +410,7 @@ function buatPDF({nama,bulan,rekap,daftar}) {
   const total = pdf.getNumberOfPages();
   for (let i=1;i<=total;i++) {
     pdf.setPage(i); pdf.setFontSize(9); pdf.setFont("helvetica","normal");
-    pdf.text("Absensi PKL | Halaman "+i+"/"+total,kiri,287);
+    pdf.text("Presence Yadika | Halaman "+i+"/"+total,kiri,287);
   }
   pdf.save("rekap-jurnal-"+bulan+".pdf");
 }
