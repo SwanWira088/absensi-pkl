@@ -236,7 +236,7 @@ function konfirmasi(teks){
   });
 }
 
-// 1. Navigasi dan tema, tidak mengubah data pengguna.
+// 1. Navigasi, tidak mengubah data pengguna.
 function bukaHalaman(nama) {
   const judul = { ringkasan: "Ringkasan", pengguna: "Pengguna", daftar: "Daftar akun" };
   if (!judul[nama]) return;
@@ -256,12 +256,6 @@ function bukaHalaman(nama) {
     if (animasiHalaman) animasiHalaman.cancel();
     if (gerakAktif()) animasiHalaman = ambil("halaman-"+nama).animate([{opacity:0.15,transform:`translateX(${arah*18}px) scale(.988)`},{opacity:1,transform:"none"}],{duration:340,easing:"cubic-bezier(.2,.8,.2,1)"});
   }
-}
-function aturTema(tema) {
-  if (!["aurora", "frost", "dusk"].includes(tema)) tema = "aurora";
-  document.documentElement.dataset.tema = tema;
-  ambil("tema").value = tema;
-  try { localStorage.setItem("presence-admin-tema", tema); } catch (error) { /* penyimpanan opsional */ }
 }
 function jamWib() {
   const sekarang = new Date();
@@ -286,11 +280,9 @@ jagaHalaman(["admin"], function (profil) {
   for (const tombol of document.querySelectorAll("[data-halaman], [data-buka]")) {
     tombol.addEventListener("click", function () { bukaHalaman(tombol.dataset.halaman || tombol.dataset.buka); });
   }
-  let tema = "aurora";
-  try { tema = localStorage.getItem("presence-admin-tema") || tema; } catch (error) { /* tema default */ }
-  aturTema(tema);
+  // Identitas visual permanen; hapus preferensi warna lama.
+  try { localStorage.removeItem("presence-admin-tema"); } catch (error) { /* opsional */ }
   siapkanOptik();
-  ambil("tema").addEventListener("change", function () { aturTema(ambil("tema").value); });
   jamWib();
   setInterval(jamWib, 1000);
   ambil("role").addEventListener("change", aturForm);

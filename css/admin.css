@@ -1,25 +1,4 @@
 /* Wira — Liquid Glass khusus halaman admin. */
-:root {
-  color-scheme: dark;
-  --bg: #071921; --bg2: #153b40; --aura: #29bca3; --aura2: #4462bb;
-  --text: #f2faf9; --muted: #b4cbd0; --line: #b8f3ef36;
-  --glass: #17323bba; --solid: #19343e; --input: #06171f90;
-  --accent: #a3f3d4; --accent-text: #0b3029; --danger: #ffd0ca;
-  --shadow: #0005;
-}
-html[data-tema="frost"] {
-  color-scheme: light;
-  --bg: #e7f4f2; --bg2: #c3dfeb; --aura: #55c9b2; --aura2: #9a98e1;
-  --text: #17363b; --muted: #3b5962; --line: #ffffffc9;
-  --glass: #ffffffb8; --solid: #edf8f8; --input: #ffffffb0;
-  --accent: #126a5d; --accent-text: #fff; --danger: #9a2f35; --shadow: #24434a25;
-}
-html[data-tema="dusk"] {
-  --bg: #18172d; --bg2: #322747; --aura: #d478aa; --aura2: #7162d2;
-  --text: #fff4ff; --muted: #d0c4df; --line: #e8c6ff40;
-  --glass: #352c4cba; --solid: #342b49; --input: #1a132a90;
-  --accent: #f5c6e6; --accent-text: #432340; --danger: #ffd0ca; --shadow: #0005;
-}
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { min-height: 100%; }
@@ -67,15 +46,12 @@ small,.kecil { font-size: 12px; color: var(--muted); }
 .identitas > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .identitas small { letter-spacing: 0; }
 .avatar { flex: none; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 14px; width: 40px; height: 40px; font-weight: 750; background: var(--input); color: var(--accent); }
-html[data-tema="frost"] .avatar { color: var(--text); }
 .konten { min-width: 0; display: grid; gap: 20px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 22px; border-radius: 20px; }
 .top-tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
 .status-data { font-size: 12px; color: var(--muted); }
 .status-data[data-status="ok"] { color: var(--accent); }
 .status-data[data-status="error"] { color: var(--danger); }
-.tema-label { display: flex; align-items: center; gap: 7px; font-size: 12px; }
-.tema-label select { min-height: 40px; width: auto; }
 .halaman { min-width: 0; display: grid; gap: 18px; animation: masuk .35s ease both; }
 @keyframes masuk { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
 .hero { min-height: 255px; padding: 32px; position: relative; display: grid; grid-template-columns: minmax(0,1.6fr) minmax(160px,1fr); align-items: center; gap: 16px; overflow: hidden; }
@@ -152,21 +128,6 @@ body { isolation: isolate; }
 }
 
 /* PRISM: lapisan optik. Hanya dimuat admin.html, bukan style.css bersama. */
-:root {
-  --glass: #0b293b48; --input: #081e3260; --line: #d8ffff48;
-  --rim: #d9ffffb8; --shine: #ffffff94; --prism: #68e5ff;
-  --wall-light: #287c89; --wall-dark: #071724; --wall-purple: #474397;
-}
-html[data-tema="frost"] {
-  --glass: #ffffff51; --input: #ffffff80; --line: #ffffffd9;
-  --rim: #fff; --shine: #fff; --prism: #43b5c9;
-  --wall-light: #a2d5dd; --wall-dark: #b3d1df; --wall-purple: #bdc5ee;
-}
-html[data-tema="dusk"] {
-  --glass: #281b3d50; --input: #26133377; --line: #f4d9ff52;
-  --rim: #ffdeffc0; --shine: #fff9; --prism: #c2a3ff;
-  --wall-light: #7d456f; --wall-dark: #170e2b; --wall-purple: #4f4c9b;
-}
 body { background: var(--wall-dark); min-height: 100dvh; }
 .optik-def { position: absolute; pointer-events: none; }
 /* Bentuk dan garis di wallpaper sengaja terlihat melalui kaca: bukan gambar yang ditempel pada kartu. */
@@ -201,7 +162,6 @@ html[data-optik="refraksi"] .hero,html[data-optik="refraksi"] .topbar { backdrop
 .navigasi button .ikon { width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; transition:transform .32s cubic-bezier(.2,1.6,.4,1); }
 .navigasi button[aria-current] .ikon { color:var(--accent); transform:scale(1.12); }
 .navigasi button:active .ikon { transform:scale(.88); }
-html[data-tema="frost"] .navigasi .nav-lens { background:linear-gradient(145deg,#fff9,#bce3ee44); }
 /* Kartu carousel: scroll sentuh native + snap, mouse bisa drag dengan momentum. */
 .carousel-head,.carousel-tools { display:flex;align-items:center;justify-content:space-between;gap:8px; }
 .carousel-tools .tombol { width:44px;padding:0;font-size:26px;line-height:1; border-radius:50%; }
@@ -214,7 +174,7 @@ html[data-tema="frost"] .navigasi .nav-lens { background:linear-gradient(145deg,
 .carousel-dots { display:flex;justify-content:center;gap:6px;margin-top:-15px; }
 .carousel-dots i { height:6px;width:6px;border-radius:20px;background:var(--line);transition:width .3s,background .3s; }
 .carousel-dots i.terpilih { width:21px;background:var(--accent); }
-.tombol,.tema-label select { border-radius:99px; box-shadow:inset 0 1px 1px #fff6,0 3px 10px var(--shadow); transition:transform .27s cubic-bezier(.2,1.5,.4,1),background .2s,box-shadow .2s; }
+.tombol { border-radius:99px; box-shadow:inset 0 1px 1px #fff6,0 3px 10px var(--shadow); transition:transform .27s cubic-bezier(.2,1.5,.4,1),background .2s,box-shadow .2s; }
 .tombol.garis { background:linear-gradient(150deg,#ffffff26,#ffffff08),var(--input); }
 .tombol.utama { background:linear-gradient(155deg,#ffffff65,transparent 48%),var(--accent); }
 .tombol:active:not(:disabled) { transform:scale(.93); box-shadow:inset 0 3px 9px #0002; }
