@@ -24,18 +24,31 @@
 
   <main class="layar lebar">
     <div class="kartu">
-      <p class="sub">Halaman pembimbing / admin</p>
+    <p class="sub">Ringkasan aktivitas PKL</p>
       <h1 id="sapa">Dashboard</h1>
       <p class="sub">Ringkasan kehadiran dan jurnal akan tampil di sini.</p>
 
       <!-- Angka masih kosong karena fitur ini belum dikerjakan tim backend. -->
       <div class="ringkasan">
-        <div><span>Hadir hari ini</span><strong>-</strong></div>
-        <div><span>Jurnal menunggu</span><strong>-</strong></div>
-        <div><span>Total siswa</span><strong>-</strong></div>
-      </div>
+  <div>
+    <span>Hadir hari ini</span>
+    <strong id="jumlah-hadir">0</strong>
+  </div>
 
-      <p class="kecil">Bagian angka akan diisi setelah fitur lanjutan selesai.</p>
+  <div>
+    <span>Jurnal menunggu</span>
+    <strong id="jurnal-menunggu">0</strong>
+  </div>
+
+  <div>
+    <span>Total siswa</span>
+    <strong id="total-siswa">0</strong>
+  </div>
+</div>
+
+<p id="pesan-dashboard" class="kecil">
+  Sedang memuat data...
+</p>
       <button id="tombol-keluar" class="tombol garis">Keluar</button>
     </div>
   </main>
