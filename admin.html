@@ -1,62 +1,90 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-tema="aurora">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kelola Akun - Absensi PKL</title>
-  <link rel="stylesheet" href="css/style.css">
-  <style>
-    [hidden] { display: none !important; }
-    .form-akun { display: grid; gap: 12px; }
-    .form-akun input, .form-akun select { width: 100%; padding: 10px; font: inherit; box-sizing: border-box; }
-    .daftar-akun { display: grid; gap: 12px; margin-top: 16px; }
-    .baris-akun { border: 1px solid #c5d5d2; border-radius: 10px; padding: 12px; overflow-wrap: anywhere; }
-    .baris-akun p { margin: 6px 0; }
-    .baris-akun button { margin-top: 8px; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102b36">
+  <title>Prism Studio | Presence Yadika</title>
+  <!-- CSS khusus admin. Tidak menggunakan atau mengubah CSS divisi lain. -->
+  <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
-  <header class="atas">
-    <a class="merek" href="dashboard.html"><span class="logo">A</span><span>Absensi PKL</span></a>
-    <nav class="menu" aria-label="Navigasi utama"><a href="dashboard.html">Dashboard</a><a href="persetujuan-jurnal.html">Jurnal</a></nav>
-  </header>
-  <main class="layar lebar">
-    <p id="memuat" role="status">Memeriksa hak akses admin...</p>
-    <section id="isiAdmin" hidden>
-      <div class="kartu">
-        <p class="sub" id="sapaan"></p>
-        <h1>Kelola akun pengguna</h1>
-        <p>1. Buat email dan password di Firebase Authentication.</p>
-        <p>2. Salin UID. Isi formulir berikut dengan email yang sama.</p>
-        <p>3. Tekan Daftarkan akun. Profil akan tersimpan di Firestore.</p>
-        <form id="formAkun" class="form-akun">
-          <label for="uid">UID dari Firebase Authentication</label>
-          <input id="uid" required maxlength="128" pattern="[A-Za-z0-9_\-]+" autocomplete="off" placeholder="Tempel UID di sini">
-          <label for="nama">Nama lengkap</label>
-          <input id="nama" required maxlength="100">
-          <label for="emailAkun">Email yang sama dengan Authentication</label>
-          <input id="emailAkun" type="email" required maxlength="254">
-          <label for="role">Peran</label>
-          <select id="role"><option value="siswa">Siswa</option><option value="pembimbing">Pembimbing</option></select>
-          <label for="kelas">Kelas</label>
-          <input id="kelas" maxlength="50" placeholder="Contoh: XII RPL 1">
-          <label for="tempatPKL">Tempat PKL</label>
-          <input id="tempatPKL" maxlength="150" placeholder="Nama perusahaan">
-          <label for="angkatan">Angkatan / periode</label>
-          <input id="angkatan" maxlength="30" placeholder="Contoh: 2026">
-          <button id="btnDaftar" type="submit" class="tombol utama">Daftarkan akun</button>
-        </form>
-        <p id="pesanAdmin" role="status" aria-live="polite"></p>
-      </div>
-      <div class="kartu">
-        <h2>Daftar pengguna</h2>
-        <p class="sub">Nonaktifkan profil untuk menghentikan akses data aplikasi. Akun Authentication tidak dihapus.</p>
-        <button id="btnMuat" class="tombol garis" type="button">Muat ulang daftar</button>
-        <div id="daftarAkun" class="daftar-akun" aria-live="polite"></div>
-        <button id="btnKeluar" class="tombol garis" type="button">Keluar</button>
-      </div>
-    </section>
-  </main>
+  <svg class="optik-def" aria-hidden="true" width="0" height="0"><defs><filter id="prism-lens" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAACACAYAAADktbcKAAACGUlEQVR4nO3dQWpbMRRAUbVo4V1sNpHE9u8oYIzSUeG13HNAWJ49zNdFf+Qfb2+/rtta62vdD5+v++f1+Ob747B/Xtdhfx3262UP/6rrZf/6/J6e8dN5eF6ns/Sn83c6r6dz/bXf6/1v/gTA/2Svj+kRgCl7fU6PAExxA4AwAYAwrwAQJgAQJgAQJgAQttdtegRgihsAhLkBQJgAQJgAQJgAQNhe9+kRgCkCAGECAGECAGECAGF7PaZHAKYIAIQJAIQJAIRt/7gBXQIAYT+nBwDmCACECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCE7XVNjwBMcQOAMDcACBMACNvrMT0CMEUAIEwAIEwAIGyv+/QIwBQBgDABgDABgDABgLC9btMjAFMEAMIEAMIEAML2+pweAZjiBgBhbgAQJgAQJgAQJgAQttfH9AjAFAGAMK8AEOYGAGF7vU+PAEz5DQ/fiyBQD205AAAAAElFTkSuQmCC" x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none" result="peta"/><feDisplacementMap in="SourceGraphic" in2="peta" scale="18" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><div class="ribbon"></div><div class="ribbon ribbon-2"></div><div class="bokeh"></div></div>
+  <p id="memuat" class="loading kaca" role="status">Memeriksa hak akses administrator…</p>
+  <div id="isiAdmin" class="studio" hidden>
+    <aside class="sidebar kaca">
+      <a class="brand" href="admin.html"><span class="logo">P<span>.</span></span><span>Presence Yadika<small>PRISM STUDIO</small></span></a>
+      <p class="nav-label">RUANG KERJA</p>
+      <nav class="navigasi" aria-label="Navigasi administrator"><span class="nav-lens" aria-hidden="true"></span>
+        <button type="button" data-halaman="ringkasan" aria-current="page"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Ringkasan</span></button>
+        <button type="button" data-halaman="pengguna"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M3 20v-3a7 7 0 0 1 14 0v3M16 4a3 3 0 0 1 0 6m3 3a5 5 0 0 1 2 4v3"/></svg><span>Pengguna</span></button>
+        <button type="button" data-halaman="daftar"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Daftar akun</span></button>
+      </nav>
+      <details class="sidebar-menu" open><summary>Akun &amp; integrasi <span aria-hidden="true">⌄</span></summary><div class="sidebar-bawah">
+        <p class="nav-label">INTEGRASI</p>
+        <a class="link-nav" href="dashboard.html">↗ Dashboard monitoring</a>
+        <a class="link-nav" href="persetujuan-jurnal.html">↗ Jurnal</a>
+        <a class="link-nav" href="https://console.firebase.google.com/project/absensi-pkl-absensiyadika/authentication/users" target="_blank" rel="noopener noreferrer">↗ Firebase Auth</a>
+        <div class="identitas"><span class="avatar" id="inisialAdmin">A</span><span><strong id="namaAdmin">Administrator</strong><small>Integrasi &amp; keamanan</small></span></div>
+        <button id="btnKeluar" type="button" class="tombol garis keluar">Keluar dari akun</button>
+      </div></details>
+    </aside>
+    <main class="konten" id="konten">
+      <header class="topbar kaca">
+        <div><p class="eyebrow">CONTROL CENTER / ADMIN</p><strong id="judulHalaman">Ringkasan</strong></div>
+        <div class="top-tools">
+          <span id="statusData" class="status-data" role="status">Memuat data…</span>
+          <label class="tema-label" for="tema">Tema <select id="tema"><option value="aurora">Aurora</option><option value="frost">Frost</option><option value="dusk">Dusk</option></select></label>
+          <button type="button" id="btnMotion" class="tombol garis" aria-pressed="false" title="Kurangi efek gerak">Gerak: penuh</button>
+        </div>
+      </header>
+      <p id="pesanAdmin" role="status" aria-live="polite" class="pesan"></p>
+      <section id="halaman-ringkasan" class="halaman">
+        <div class="hero kaca">
+          <div class="hero-copy"><p class="eyebrow">PRESENCE YADIKA · ADMINISTRATOR</p><h1 id="sapaan">Selamat datang.</h1><p>Kelola identitas dan akses pengguna PKL dari satu ruang kerja. Profil, peran, dan status akun tetap dilindungi Firebase.</p><button type="button" class="tombol utama" data-buka="daftar">＋ Daftarkan akun</button></div>
+          <div class="hero-art" aria-hidden="true"><div class="orb"><div class="orb-inner">P<span>.</span></div></div><span class="orbit-dot"></span><span class="orb-label">IDENTITY / ACCESS</span></div>
+          <div class="jam-panel"><span id="tanggalWib">WIB</span><strong id="jamWib">--:--</strong><small>Waktu perangkat · Jakarta</small></div>
+        </div>
+        <div class="section-head"><div><p class="eyebrow">01 / RINGKASAN DATA</p><h2>Profil pengguna</h2></div><button type="button" class="tombol garis" data-buka="pengguna">Lihat daftar →</button></div>
+        <div class="carousel-head"><p class="kecil">Geser kartu untuk melihat ringkasan</p><div class="carousel-tools"><button type="button" class="tombol garis" id="statPrev" aria-label="Kartu sebelumnya">‹</button><button type="button" class="tombol garis" id="statNext" aria-label="Kartu berikutnya">›</button></div></div>
+        <div class="stat-grid" id="statRail" tabindex="0" aria-label="Carousel ringkasan akun">
+          <article class="kaca stat"><span class="stat-icon">◎</span><p>Total profil</p><strong id="totalAkun">—</strong><small>Semua peran</small></article>
+          <article class="kaca stat"><span class="stat-icon">◈</span><p>Siswa</p><strong id="totalSiswa">—</strong><small>Terdaftar</small></article>
+          <article class="kaca stat"><span class="stat-icon">◇</span><p>Pembimbing</p><strong id="totalPembimbing">—</strong><small>Terdaftar</small></article>
+          <article class="kaca stat"><span class="stat-icon">✓</span><p>Profil aktif</p><strong id="totalAktif">—</strong><small>Bukan status online</small></article>
+        </div>
+        <div class="carousel-dots" id="statDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="overview-grid">
+          <article class="kaca panel"><p class="eyebrow">02 / KESEHATAN AKUN</p><h2>Status profil</h2><div class="health"><span>Aktif <strong id="jumlahAktif">—</strong></span><span>Nonaktif <strong id="jumlahNonaktif">—</strong></span></div><div class="progress" role="progressbar" aria-label="Persentase profil aktif" aria-valuemin="0" aria-valuemax="100" id="progressAktif"><div id="barAktif"></div></div><p id="keteranganAktif" class="muted">Menunggu data dari server.</p><p id="waktuMuat" class="muted kecil">Belum dimuat</p></article>
+          <article class="kaca panel"><p class="eyebrow">03 / ALUR REGISTRASI</p><h2>Hubungkan identitas</h2><ol class="langkah"><li>Buat email dan password di Firebase Authentication.</li><li>Salin UID dan isi profil di halaman admin.</li><li>Uji login akun baru sesuai perannya.</li></ol><button type="button" class="tombol garis" data-buka="daftar">Buka formulir →</button></article>
+        </div>
+      </section>
+      <section id="halaman-pengguna" class="halaman" hidden>
+        <div class="section-head"><div><p class="eyebrow">DIRECTORY / ACCESS</p><h1>Daftar pengguna</h1><p>Kelola status aktif tanpa menghapus riwayat pengguna.</p></div><button type="button" class="tombol utama" data-buka="daftar">＋ Daftar akun</button></div>
+        <div class="kaca panel"><div class="filter"><label>Cari pengguna<input type="search" id="cariAkun" placeholder="Nama, email, UID, perusahaan…"></label><label>Peran<select id="filterRole"><option value="semua">Semua peran</option><option value="siswa">Siswa</option><option value="pembimbing">Pembimbing</option><option value="admin">Admin</option></select></label><label>Status<select id="filterStatus"><option value="semua">Semua status</option><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option></select></label><button id="btnMuat" class="tombol garis" type="button">↻ Muat ulang</button></div><p id="hasilCari" class="muted kecil" role="status"></p><div id="daftarAkun" class="daftar-akun" aria-busy="true"></div></div>
+      </section>
+      <section id="halaman-daftar" class="halaman" hidden>
+        <div class="section-head"><div><p class="eyebrow">IDENTITY / REGISTRATION</p><h1>Daftarkan akun</h1><p>Hubungkan akun Authentication dengan profil Firestore.</p></div></div>
+        <div class="registrasi-grid">
+          <div class="kaca panel"><h2>Identitas pengguna</h2><form id="formAkun" class="form-akun">
+            <label class="penuh" for="uid">UID dari Firebase Authentication <input id="uid" required maxlength="128" pattern="[A-Za-z0-9_\-]+" autocomplete="off" placeholder="Tempel UID di sini"></label>
+            <label for="nama">Nama lengkap <input id="nama" required maxlength="100" autocomplete="off" placeholder="Nama pengguna"></label>
+            <label for="emailAkun">Email Authentication <input id="emailAkun" type="email" required maxlength="254" autocomplete="off" placeholder="nama@example.com"></label>
+            <label class="penuh" for="role">Peran akun <select id="role"><option value="siswa">Siswa</option><option value="pembimbing">Pembimbing</option></select></label>
+            <label for="kelas">Kelas <input id="kelas" required maxlength="50" placeholder="Contoh: XII RPL 1"></label>
+            <label for="angkatan">Angkatan / periode <input id="angkatan" required maxlength="30" placeholder="Contoh: 2026"></label>
+            <label class="penuh" for="tempatPKL">Tempat PKL <input id="tempatPKL" required maxlength="150" placeholder="Nama perusahaan"></label>
+            <p id="petunjukRole" class="muted penuh kecil">Kelas, tempat PKL, dan angkatan wajib untuk siswa.</p>
+            <button id="btnDaftar" type="submit" class="tombol utama penuh">Daftarkan akun →</button>
+          </form></div>
+          <aside class="kaca panel bantuan"><p class="eyebrow">PANDUAN ADMIN</p><h2>Akses yang tepat.</h2><ol class="langkah"><li>Buat akun di Authentication, bukan di Firestore.</li><li>Pastikan UID dan email berasal dari akun yang sama.</li><li>Pilih peran. Siswa dan pembimbing memiliki hak berbeda.</li></ol><a class="tombol garis" href="https://console.firebase.google.com/project/absensi-pkl-absensiyadika/authentication/users" target="_blank" rel="noopener noreferrer">Buka Authentication ↗</a><p class="muted kecil">Password tidak disimpan di halaman ini. UID hanya dapat diverifikasi melalui login akun yang bersangkutan.</p></aside>
+        </div>
+      </section>
+      <footer>Presence Yadika <span>·</span> Prism Studio <span>·</span> Integrasi, Keamanan &amp; Rilis</footer>
+    </main>
+  </div>
+  <dialog id="konfirmasi" class="glass-dialog" aria-labelledby="judulKonfirmasi"><form method="dialog"><span class="dialog-glyph" aria-hidden="true">◇</span><h2 id="judulKonfirmasi">Konfirmasi tindakan</h2><p id="isiKonfirmasi"></p><div class="dialog-actions"><button type="submit" class="tombol garis" value="batal" autofocus>Batal</button><button type="submit" class="tombol utama" value="lanjut">Lanjutkan</button></div></form></dialog>
   <script type="module" src="js/admin.js"></script>
 </body>
 </html>
