@@ -4,7 +4,9 @@ const path = require("node:path");
 const root = __dirname;
 const tujuan = path.join(root, "hosting-pkl");
 const marker = path.join(tujuan, ".hasil-build-absensi-pkl");
-const file = ["index.html", "absen.html", "riwayat.html", "dashboard.html", "jurnal.html",
+const file = [
+  "css/identitas.css", "assets/presence-mark.svg", "assets/presence-icon.svg", "assets/presence-wordmark.svg", "assets/presence-mark.png", "assets/presence-icon.png", "assets/presence-wordmark.png",
+  "index.html", "absen.html", "riwayat.html", "dashboard.html", "jurnal.html",
   "persetujuan-jurnal.html", "rekap.html", "admin.html", "css/style.css", "css/jurnal.css", "css/admin.css",
   "js/auth.js", "js/firebase-config.js", "js/admin.js", "js/dashboard.js", "js/jurnal.js", "js/jurnal-data.js",
   "js/presensi.js", "js/riwayat.js", "js/tampilan.js"];

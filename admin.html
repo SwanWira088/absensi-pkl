@@ -1,12 +1,17 @@
 <!DOCTYPE html>
-<html lang="id" data-tema="aurora">
+<html lang="id" data-admin>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#102b36">
-  <title>Prism Studio | Presence Yadika</title>
+  <title>Admin Prism Studio | Presence Yadika</title>
   <!-- CSS khusus admin. Tidak menggunakan atau mengubah CSS divisi lain. -->
   <link rel="stylesheet" href="css/admin.css">
+  <meta name="theme-color" content="#014BAA">
+  <meta name="color-scheme" content="light">
+  <meta property="og:site_name" content="Presence Yadika">
+  <link rel="icon" type="image/svg+xml" href="assets/presence-icon.svg">
+  <link rel="apple-touch-icon" href="assets/presence-icon.png">
+  <link rel="stylesheet" href="css/identitas.css">
 </head>
 <body>
   <svg class="optik-def" aria-hidden="true" width="0" height="0"><defs><filter id="prism-lens" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAACACAYAAADktbcKAAACGUlEQVR4nO3dQWpbMRRAUbVo4V1sNpHE9u8oYIzSUeG13HNAWJ49zNdFf+Qfb2+/rtta62vdD5+v++f1+Ob747B/Xtdhfx3262UP/6rrZf/6/J6e8dN5eF6ns/Sn83c6r6dz/bXf6/1v/gTA/2Svj+kRgCl7fU6PAExxA4AwAYAwrwAQJgAQJgAQJgAQttdtegRgihsAhLkBQJgAQJgAQJgAQNhe9+kRgCkCAGECAGECAGECAGF7PaZHAKYIAIQJAIQJAIRt/7gBXQIAYT+nBwDmCACECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCECQCE7XVNjwBMcQOAMDcACBMACNvrMT0CMEUAIEwAIEwAIGyv+/QIwBQBgDABgDABgDABgLC9btMjAFMEAMIEAMIEAML2+pweAZjiBgBhbgAQJgAQJgAQJgAQttfH9AjAFAGAMK8AEOYGAGF7vU+PAEz5DQ/fiyBQD205AAAAAElFTkSuQmCC" x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none" result="peta"/><feDisplacementMap in="SourceGraphic" in2="peta" scale="18" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
@@ -14,7 +19,7 @@
   <p id="memuat" class="loading kaca" role="status">Memeriksa hak akses administrator…</p>
   <div id="isiAdmin" class="studio" hidden>
     <aside class="sidebar kaca">
-      <a class="brand" href="admin.html"><span class="logo">P<span>.</span></span><span>Presence Yadika<small>PRISM STUDIO</small></span></a>
+      <a class="brand" href="admin.html"><img class="logo" src="assets/presence-icon.svg" alt="" width="44" height="44"><span>Presence Yadika<small>PRISM STUDIO</small></span></a>
       <p class="nav-label">RUANG KERJA</p>
       <nav class="navigasi" aria-label="Navigasi administrator"><span class="nav-lens" aria-hidden="true"></span>
         <button type="button" data-halaman="ringkasan" aria-current="page"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Ringkasan</span></button>
@@ -35,7 +40,6 @@
         <div><p class="eyebrow">CONTROL CENTER / ADMIN</p><strong id="judulHalaman">Ringkasan</strong></div>
         <div class="top-tools">
           <span id="statusData" class="status-data" role="status">Memuat data…</span>
-          <label class="tema-label" for="tema">Tema <select id="tema"><option value="aurora">Aurora</option><option value="frost">Frost</option><option value="dusk">Dusk</option></select></label>
           <button type="button" id="btnMotion" class="tombol garis" aria-pressed="false" title="Kurangi efek gerak">Gerak: penuh</button>
         </div>
       </header>
@@ -43,7 +47,7 @@
       <section id="halaman-ringkasan" class="halaman">
         <div class="hero kaca">
           <div class="hero-copy"><p class="eyebrow">PRESENCE YADIKA · ADMINISTRATOR</p><h1 id="sapaan">Selamat datang.</h1><p>Kelola identitas dan akses pengguna PKL dari satu ruang kerja. Profil, peran, dan status akun tetap dilindungi Firebase.</p><button type="button" class="tombol utama" data-buka="daftar">＋ Daftarkan akun</button></div>
-          <div class="hero-art" aria-hidden="true"><div class="orb"><div class="orb-inner">P<span>.</span></div></div><span class="orbit-dot"></span><span class="orb-label">IDENTITY / ACCESS</span></div>
+          <div class="hero-art" aria-hidden="true"><div class="orb"><div class="orb-inner"><img src="assets/presence-mark.svg" alt=""></div></div><span class="orbit-dot"></span><span class="orb-label">IDENTITY / ACCESS</span></div>
           <div class="jam-panel"><span id="tanggalWib">WIB</span><strong id="jamWib">--:--</strong><small>Waktu perangkat · Jakarta</small></div>
         </div>
         <div class="section-head"><div><p class="eyebrow">01 / RINGKASAN DATA</p><h2>Profil pengguna</h2></div><button type="button" class="tombol garis" data-buka="pengguna">Lihat daftar →</button></div>
