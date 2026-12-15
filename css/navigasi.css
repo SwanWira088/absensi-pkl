@@ -18,7 +18,7 @@
 
 .menu {
   display: flex; gap: 6px; padding: 4px;
-  border-radius: 14px; background: #dce2d7;
+  border-radius: 14px; background: #E3EDFB;
   overflow-x: auto; scrollbar-width: none;
 }
 
@@ -33,15 +33,15 @@
   transition: background .2s, color .2s;
 }
 
-.menu a:hover { background: #cfd8cb; }
+.menu a:hover { background: #CFDFF5; }
 
-/* Menu yang sedang dibuka diberi warna hijau.
+/* Menu yang sedang dibuka diberi warna Royal Blue.
    :has() memilih halaman berdasarkan isi HTML-nya. */
 .menu a[aria-current="page"],
 .menu a.aktif,
 body:has(#boxAbsen) .menu a[href="absen.html"],
 body:has(#daftar) .menu a[href="riwayat.html"] {
-  background: var(--ink); color: white;
+  background: #014BAA; color: #F8F3F0;
 }
 
 

@@ -11,11 +11,11 @@
 .jurnal-panel h2 { font-size:20px; margin:0 0 14px; letter-spacing:-.35px; }
 .jurnal-panel h2:not(:first-child) { margin-top:24px; }
 .modul-jurnal textarea, .modul-jurnal select {
-  width:100%; min-width:0; min-height:48px; padding:12px 14px; border:1px solid #8fa293;
-  border-radius:12px; background:#faf9f2; color:var(--ink); font:inherit;
+  width:100%; min-width:0; min-height:48px; padding:12px 14px; border:1px solid #91A8C5;
+  border-radius:12px; background:#FFFCFA; color:var(--ink); font:inherit;
 }
 .modul-jurnal textarea { resize:vertical; min-height:100px; }
-.modul-jurnal textarea:focus, .modul-jurnal select:focus { outline:3px solid rgba(40,104,92,.22); }
+.modul-jurnal textarea:focus, .modul-jurnal select:focus { outline:3px solid rgba(1,75,170,.22); }
 .jurnal-presensi { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:11px 12px; margin:10px 0; font-size:13px; color:var(--ink); overflow-wrap:anywhere; }
 .jurnal-hitung, .jurnal-hasil { color:var(--muted); font-size:13px; margin:7px 0; }
 .jurnal-hitung { text-align:right; }
@@ -23,7 +23,7 @@
 .stat-kehadiran { grid-template-columns:repeat(5,minmax(0,1fr)); }
 .stat-jurnal > div { min-width:0; padding:11px; border-radius:10px; background:var(--paper); border:1px solid var(--line); }
 .stat-jurnal > div:nth-child(2) { background:var(--sage); }
-.stat-jurnal > div:nth-child(3) { background:var(--sand); }
+.stat-jurnal > div:nth-child(3) { background:#F8F3F0; }
 .stat-jurnal span { display:block; color:var(--muted); font-size:12px; font-weight:600; overflow-wrap:anywhere; }
 .stat-jurnal strong { display:block; font-size:25px; font-variant-numeric:tabular-nums; }
 .jurnal-filter { display:flex; flex-wrap:wrap; align-items:end; gap:10px; }

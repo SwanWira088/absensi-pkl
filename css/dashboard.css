@@ -16,7 +16,7 @@
 }
 
 .ringkasan div:nth-child(2) { background: var(--sage); }
-.ringkasan div:nth-child(3) { background: var(--sand); }
+.ringkasan div:nth-child(3) { background: #F8F3F0; }
 .ringkasan span { font-size: 13px; color: var(--muted); }
 .ringkasan strong { font-size: 44px; line-height: 1.2; font-weight: 650; }
 

@@ -35,7 +35,7 @@ body:has(#boxAbsen) .atas { padding: 12px 24px; }
 /* Pengaturan kartu yang dipakai halaman siswa dan riwayat */
 #boxAbsen .kartu, .kartu:has(> #daftar) {
   width: 100%; min-width: 0; padding: 18px 24px;
-  background: #fdfdf9; border-radius: 20px;
+  background: #FFFCFA; border-radius: 20px;
 }
 
 /* Grid menentukan letak setiap bagian.
@@ -57,7 +57,7 @@ body:has(#boxAbsen) .atas { padding: 12px 24px; }
     "message message exit";
 
   gap: 8px 18px; align-items: start;
-  box-shadow: 0 8px 32px rgba(18, 60, 56, .06);
+  box-shadow: 0 8px 32px rgba(1, 75, 170, .06);
 }
 
 #boxAbsen .kartu > * { min-width: 0; }
@@ -89,8 +89,8 @@ body:has(#boxAbsen) .atas { padding: 12px 24px; }
 /* Desain banner penyemangat kedua halaman */
 #boxAbsen .kartu::before,
 .kartu:has(> #daftar) > h1 + .sub::after {
-  display: block; background-color: var(--sand);
-  color: #684e2e; font-size: 13px; font-weight: 650; line-height: 1.5;
+  display: block; background-color: #E3EDFB;
+  color: #123258; font-size: 13px; font-weight: 650; line-height: 1.5;
   background-image: var(--ikon-matahari);
   background-position: 14px center; background-repeat: no-repeat;
 }
@@ -100,29 +100,29 @@ body:has(#boxAbsen) .atas { padding: 12px 24px; }
   content: "Satu langkah kecil hari ini, satu langkah lebih dekat dengan impianmu!";
   grid-area: motivation;
   padding: 10px 16px 10px 48px; margin: 0 0 4px;
-  border: 1px solid #e5d5bc; border-radius: 10px;
+  border: 1px solid #C4D2E4; border-radius: 10px;
   background-size: 23px;
 }
 
 
 /* 12. JAM DAN STATUS KEHADIRAN */
 
-/* Linear-gradient membuat perpaduan dua warna hijau */
+/* Linear-gradient membuat perpaduan dua warna Royal Blue */
 #boxAbsen #jam {
   grid-area: clock; position: relative;
   isolation: isolate; overflow: hidden;
   margin: 0; padding: 16px 12px;
-  background: linear-gradient(135deg, #123c38, #28685c);
+  background: linear-gradient(135deg, #014BAA, #123258);
   border: none; border-radius: 14px;
   color: var(--cream); text-align: center;
   font-size: 42px; font-weight: 750; line-height: 1.1;
   letter-spacing: -1.5px; font-variant-numeric: tabular-nums;
-  box-shadow: 0 8px 20px rgba(18, 60, 56, .12);
+  box-shadow: 0 8px 20px rgba(1, 75, 170, .12);
 }
 
 #boxAbsen #jam::before {
   content: "WAKTU SEKARANG"; display: block;
-  margin-bottom: 7px; color: #dce7d9;
+  margin-bottom: 7px; color: #E3EDFB;
   font-size: 10px; font-weight: 600; letter-spacing: 2px;
 }
 
@@ -131,7 +131,7 @@ body:has(#boxAbsen) .atas { padding: 12px 24px; }
   content: ""; position: absolute; z-index: -1;
   width: 125px; height: 125px;
   right: -12px; bottom: -22px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 12A20 20 0 1 0 52 32' fill='none' stroke='%23f1e9da' stroke-opacity='.18' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='m22 31 8 8 16-17' fill='none' stroke='%23b9d5bc' stroke-opacity='.35' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='47' cy='15' r='1.7' fill='%23f0b66f'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 12A20 20 0 1 0 52 32' fill='none' stroke='%23F8F3F0' stroke-opacity='.18' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='m22 31 8 8 16-17' fill='none' stroke='%23D6E7FF' stroke-opacity='.35' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='47' cy='15' r='1.7' fill='%23B9D7FF'/%3E%3C/svg%3E") center / contain no-repeat;
   pointer-events: none;
 }
 
@@ -164,7 +164,7 @@ body:has(#boxAbsen) .atas { padding: 12px 24px; }
 #btnCheckIn {
   grid-area: checkin; background: var(--accent);
   border-color: var(--accent); color: white;
-  box-shadow: 0 5px 12px rgba(40, 104, 92, .15);
+  box-shadow: 0 5px 12px rgba(1, 75, 170, .15);
 }
 
 #btnCheckIn:hover:not(:disabled) {
@@ -180,7 +180,7 @@ body:has(#boxAbsen) .atas { padding: 12px 24px; }
 /* Tombol pulang PKL */
 #btnCheckOut {
   grid-area: checkout; background: white;
-  border: 1px solid #8fa293; color: var(--ink);
+  border: 1px solid #91A8C5; color: var(--ink);
 }
 
 #btnCheckOut:hover:not(:disabled) { background: var(--sage); }
@@ -192,8 +192,8 @@ label[for="keterangan"] {
 
 #keterangan {
   grid-area: input; width: 100%; max-width: 100%; min-height: 46px;
-  padding: 10px 12px; margin: 0; background: #faf9f5;
-  border: 1px solid #a9b9aa; border-radius: 10px; font-size: 14px;
+  padding: 10px 12px; margin: 0; background: #FFFCFA;
+  border: 1px solid #91A8C5; border-radius: 10px; font-size: 14px;
 }
 
 #keterangan:focus { background: white; border-color: var(--accent); }
@@ -218,7 +218,7 @@ label[for="keterangan"] {
 
 #boxAbsen h2 {
   grid-area: historytitle; margin: 0; padding: 12px 14px;
-  background: #e5ece1; border-radius: 10px;
+  background: #E3EDFB; border-radius: 10px;
   color: var(--ink); font-size: 16px; font-weight: 750; letter-spacing: -.4px;
 }
 
@@ -227,10 +227,10 @@ label[for="keterangan"] {
   grid-area: history; align-self: stretch; min-height: 0;
   max-height: 260px;
   max-height: clamp(160px, calc(100dvh - 340px), 300px);
-  margin: 0; padding: 8px; background: #f4f6f0;
+  margin: 0; padding: 8px; background: #F0F5FC;
   border: 1px solid var(--line); border-radius: 10px;
   overflow-y: auto; scrollbar-width: thin;
-  scrollbar-color: #b9c9b8 transparent;
+  scrollbar-color: #A5BEDD transparent;
 }
 
 /* Bentuk dasar kartu daftar kehadiran */
@@ -238,7 +238,7 @@ label[for="keterangan"] {
 
 #riwayat li {
   margin: 0 0 6px; padding: 10px 10px 10px 36px;
-  border: 1px solid #dfe6dc; border-radius: 10px;
+  border: 1px solid #C4D2E4; border-radius: 10px;
   font-size: 12px; line-height: 1.4; transition: background .2s;
 }
 
@@ -246,11 +246,11 @@ label[for="keterangan"] {
 #riwayat li::before {
   content: ""; position: absolute;
   top: 10px; left: 9px; width: 18px; height: 18px; border-radius: 5px;
-  background: #dce7d9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2328685c' stroke-width='1.7' stroke-linecap='round'%3E%3Crect x='4' y='5' width='16' height='15' rx='3'/%3E%3Cpath d='M8 3v4M16 3v4M4 10h16M8 14h2M14 14h2'/%3E%3C/svg%3E") center / 13px no-repeat;
+  background: #E3EDFB url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23014BAA' stroke-width='1.7' stroke-linecap='round'%3E%3Crect x='4' y='5' width='16' height='15' rx='3'/%3E%3Cpath d='M8 3v4M16 3v4M4 10h16M8 14h2M14 14h2'/%3E%3C/svg%3E") center / 13px no-repeat;
 }
 
-#riwayat li:last-child { margin-bottom: 0; border-bottom: 1px solid #dfe6dc; }
-#riwayat li:hover { background: #eef3eb; }
+#riwayat li:last-child { margin-bottom: 0; border-bottom: 1px solid #C4D2E4; }
+#riwayat li:hover { background: #F0F5FC; }
 
 /* Pesan setelah melakukan absensi */
 #boxAbsen #pesan {
