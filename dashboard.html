@@ -35,7 +35,8 @@
       <p class="sub">Ringkasan kehadiran dan jurnal akan tampil di sini.</p>
 
       <!-- Angka masih kosong karena fitur ini belum dikerjakan tim backend. -->
-      <div class="ringkasan">
+     
+<div class="ringkasan">
   <div>
     <span>Hadir hari ini</span>
     <strong id="jumlah-hadir">0</strong>
@@ -47,10 +48,17 @@
   </div>
 
   <div>
-    <span>Total siswa</span>
+    <span id="label-total-siswa">Total siswa</span>
     <strong id="total-siswa">0</strong>
   </div>
 </div>
+<section class="kartu-grafik">
+  <h2>Kehadiran 7 Hari Terakhir</h2>
+  <p class="sub">Jumlah siswa yang hadir setiap hari.</p>
+  <div id="grafik-kehadiran" class="grafik-kehadiran">
+    Memuat grafik...
+  </div>
+</section>
 
 <p id="pesan-dashboard" class="kecil">
   Sedang memuat data...

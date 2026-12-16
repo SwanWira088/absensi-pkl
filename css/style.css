@@ -1,22 +1,107 @@
+
 /* WEBSITE ABSENSI PKL - UI/UX REISYA */
 
 /* Pengaturan dasar website */
-@import url("dasar.css?v=20261215-2");
+@import url("dasar.css");
 
 /* Tampilan halaman login */
-@import url("login.css?v=20261215-2");
+@import url("login.css");
 
 /* Tampilan menu navigasi */
-@import url("navigasi.css?v=20261215-2");
+@import url("navigasi.css");
 
 /* Tampilan dashboard */
-@import url("dashboard.css?v=20261215-2");
+@import url("dashboard.css");
 
 /* Tampilan absensi siswa */
-@import url("absen.css?v=20261215-2");
+@import url("absen.css");
 
 /* Tampilan riwayat kehadiran */
-@import url("riwayat.css?v=20261215-2");
+@import url("riwayat.css");
 
-/* Menyesuaikan tampilan laptop dan HP */
-@import url("responsive.css?v=20261215-2");
+/* Tampilan responsif */
+@import url("responsive.css");
+
+
+/* =================================
+   GRAFIK KEHADIRAN 7 HARI TERAKHIR
+================================= */
+
+.kartu-grafik {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 25px;
+  padding: 22px;
+  background: #f7f6ef;
+  border: 1px solid #d4d8cc;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.kartu-grafik h2 {
+  margin: 0 0 8px;
+  color: #123f38;
+}
+
+.grafik-kehadiran {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  gap: 10px;
+  min-height: 210px;
+  padding: 20px 8px 5px;
+}
+
+.kolom-grafik {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.kolom-grafik strong {
+  color: #123f38;
+}
+
+.batang-grafik {
+  width: 80%;
+  max-width: 38px;
+  min-height: 4px;
+  background: #246c5c;
+  border-radius: 8px 8px 3px 3px;
+  transition: height 0.3s ease;
+}
+
+.kolom-grafik span {
+  color: #58645f;
+  font-size: 13px;
+}
+
+/* RESPONSIVE LAPTOP DAN HP */
+@media (max-width: 600px) {
+  .kartu-grafik {
+    padding: 15px 10px;
+  }
+
+  .grafik-kehadiran {
+    gap: 5px;
+    padding-inline: 0;
+  }
+
+  .kolom-grafik {
+    gap: 6px;
+  }
+
+  .kolom-grafik span {
+    font-size: 10px;
+  }
+
+  .kolom-grafik strong {
+    font-size: 12px;
+  }
+}
