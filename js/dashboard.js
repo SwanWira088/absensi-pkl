@@ -1,9 +1,4 @@
 
-// ==========================================
-// DASHBOARD ABSENSI PKL
-// Ringkasan kehadiran, jurnal, dan grafik 7 hari
-// ==========================================
-
 import { jagaHalaman, keluar } from "./auth.js";
 import { db } from "./firebase-config.js";
 
@@ -14,36 +9,21 @@ import {
   where
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-
-// ==========================================
-// 1. MENGAMBIL ELEMEN HTML
-// ==========================================
-
+// Mengambil elemen HTML
 function ambil(id) {
   return document.getElementById(id);
 }
 
+// Membuat format tanggal YYYY-MM-DD
+function formatTanggal(tanggal) {
+  const tahun = tanggal.getFullYear();
+  const bulan = String(tanggal.getMonth() + 1).padStart(2, "0");
+  const hari = String(tanggal.getDate()).padStart(2, "0");
 
-// ==========================================
-// 2. MENDAPATKAN TANGGAL HARI INI
-// Format: YYYY-MM-DD
-// ==========================================
-
-function tanggalHariIni() {
-  const sekarang = new Date();
-
-  const tahun = sekarang.getFullYear();
-  const bulan = String(sekarang.getMonth() + 1).padStart(2, "0");
-  const tanggal = String(sekarang.getDate()).padStart(2, "0");
-
-  return `${tahun}-${bulan}-${tanggal}`;
+  return `${tahun}-${bulan}-${hari}`;
 }
 
-
-// ==========================================
-// 3. MENGUBAH ANGKA PADA KARTU DASHBOARD
-// ==========================================
-
+// Menampilkan angka pada dashboard
 function tampilkanAngka(id, angka) {
   const elemen = ambil(id);
 
@@ -52,11 +32,7 @@ function tampilkanAngka(id, angka) {
   }
 }
 
-
-// ==========================================
-// 4. MENAMPILKAN GRAFIK 7 HARI TERAKHIR
-// ==========================================
-
+// Membuat grafik kehadiran 7 hari
 function tampilkanGrafik(dataAbsensi) {
   const wadah = ambil("grafik-kehadiran");
 
@@ -66,34 +42,29 @@ function tampilkanGrafik(dataAbsensi) {
 
   const daftarHari = [];
 
-  // Membuat daftar tanggal selama 7 hari
   for (let i = 6; i >= 0; i--) {
     const tanggal = new Date();
     tanggal.setDate(tanggal.getDate() - i);
 
-    const tahun = tanggal.getFullYear();
-    const bulan = String(tanggal.getMonth() + 1).padStart(2, "0");
-    const hari = String(tanggal.getDate()).padStart(2, "0");
-
     daftarHari.push({
-      tanggal: `${tahun}-${bulan}-${hari}`,
+      tanggal: formatTanggal(tanggal),
       label: tanggal.toLocaleDateString("id-ID", {
         weekday: "short"
       })
     });
   }
 
-  // Menghitung jumlah kehadiran setiap hari
   const jumlahPerHari = daftarHari.map(hari => {
     return dataAbsensi.filter(data =>
       data.tanggal === hari.tanggal &&
-      ["hadir", "terlambat"].includes(data.status)
+      ["hadir", "terlambat"].includes(
+        String(data.status || "").toLowerCase()
+      )
     ).length;
   });
 
   const nilaiMaksimal = Math.max(...jumlahPerHari, 1);
 
-  // Membuat batang grafik
   daftarHari.forEach((hari, index) => {
     const jumlah = jumlahPerHari[index];
 
@@ -117,11 +88,7 @@ function tampilkanGrafik(dataAbsensi) {
   });
 }
 
-
-// ==========================================
-// 5. MENGAMBIL DATA DASHBOARD DARI FIREBASE
-// ==========================================
-
+// Mengambil dan menampilkan data dashboard
 async function muatDashboard(profil) {
   const pesan = ambil("pesan-dashboard");
 
@@ -130,29 +97,35 @@ async function muatDashboard(profil) {
       pesan.textContent = "Sedang mengambil data Firebase...";
     }
 
-    const hariIni = tanggalHariIni();
+    // Membaca role dengan aman
+    const role = String(profil.role || "")
+      .trim()
+      .toLowerCase();
 
-    // Menghitung tanggal 6 hari sebelum hari ini
-    const tanggalAwal = new Date();
-    tanggalAwal.setDate(tanggalAwal.getDate() - 6);
+    const siswa = role === "siswa";
 
-    const tahun = tanggalAwal.getFullYear();
-    const bulan = String(tanggalAwal.getMonth() + 1).padStart(2, "0");
-    const hari = String(tanggalAwal.getDate()).padStart(2, "0");
+    // Mengubah label berdasarkan role
+    const labelTotal = ambil("label-total-siswa");
 
-    const awalTujuhHari = `${tahun}-${bulan}-${hari}`;
+    if (labelTotal) {
+      labelTotal.textContent = siswa
+        ? "Akun saya"
+        : "Total siswa";
+    }
+
+    const hariIni = formatTanggal(new Date());
+
+    const awalTujuhHari = new Date();
+    awalTujuhHari.setDate(awalTujuhHari.getDate() - 6);
+
+    const tanggalAwal = formatTanggal(awalTujuhHari);
 
     let dataAbsensi = [];
     let dataJurnal = [];
     let totalSiswa = 0;
 
-
-    // ======================================
-    // JIKA PENGGUNA LOGIN SEBAGAI SISWA
-    // ======================================
-
-    if (profil.role === "siswa") {
-
+    if (siswa) {
+      // Siswa hanya mengambil data miliknya sendiri
       const [absensi, jurnal] = await Promise.all([
         getDocs(
           query(
@@ -170,32 +143,24 @@ async function muatDashboard(profil) {
         )
       ]);
 
-      // Mengambil absensi milik siswa dalam 7 hari terakhir
       dataAbsensi = absensi.docs
-        .map(dokumen => dokumen.data())
+        .map(d => d.data())
         .filter(data =>
-          data.tanggal >= awalTujuhHari &&
+          data.tanggal >= tanggalAwal &&
           data.tanggal <= hariIni
         );
 
-      dataJurnal = jurnal.docs.map(dokumen => dokumen.data());
+      dataJurnal = jurnal.docs.map(d => d.data());
 
-      // Siswa hanya melihat akun miliknya sendiri
       totalSiswa = 1;
 
-
-    // ======================================
-    // JIKA PENGGUNA LOGIN SEBAGAI ADMIN
-    // ATAU PEMBIMBING
-    // ======================================
-
     } else {
-
+      // Admin dan pembimbing mengambil data keseluruhan
       const [absensi, jurnal, siswaAktif] = await Promise.all([
         getDocs(
           query(
             collection(db, "attendance"),
-            where("tanggal", ">=", awalTujuhHari),
+            where("tanggal", ">=", tanggalAwal),
             where("tanggal", "<=", hariIni)
           )
         ),
@@ -216,56 +181,36 @@ async function muatDashboard(profil) {
         )
       ]);
 
-      dataAbsensi = absensi.docs.map(dokumen => dokumen.data());
-
-      dataJurnal = jurnal.docs.map(dokumen => dokumen.data());
+      dataAbsensi = absensi.docs.map(d => d.data());
+      dataJurnal = jurnal.docs.map(d => d.data());
 
       totalSiswa = siswaAktif.size;
     }
 
-
-    // ======================================
-    // 6. MENGHITUNG KEHADIRAN HARI INI
-    // ======================================
-
+    // Menghitung kehadiran hari ini
     const jumlahHadir = dataAbsensi.filter(data =>
       data.tanggal === hariIni &&
-      ["hadir", "terlambat"].includes(data.status)
+      ["hadir", "terlambat"].includes(
+        String(data.status || "").toLowerCase()
+      )
     ).length;
 
-
-    // ======================================
-    // 7. MENGHITUNG JURNAL MENUNGGU
-    // ======================================
-
+    // Menghitung jurnal menunggu
     const jumlahJurnal = dataJurnal.length;
 
-
-    // ======================================
-    // 8. MENAMPILKAN HASIL KE KARTU
-    // ======================================
-
+    // Menampilkan angka
     tampilkanAngka("jumlah-hadir", jumlahHadir);
-
     tampilkanAngka("jurnal-menunggu", jumlahJurnal);
-
     tampilkanAngka("total-siswa", totalSiswa);
 
-
-    // ======================================
-    // 9. MENAMPILKAN GRAFIK 7 HARI
-    // ======================================
-
+    // Menampilkan grafik
     tampilkanGrafik(dataAbsensi);
 
-
-    // Pesan jika semua data berhasil dimuat
     if (pesan) {
       pesan.textContent = "Data dashboard berhasil dimuat.";
     }
 
   } catch (error) {
-
     console.error("Kesalahan dashboard:", error);
 
     if (pesan) {
@@ -275,15 +220,10 @@ async function muatDashboard(profil) {
   }
 }
 
-
-// ==========================================
-// 10. MENJAGA HALAMAN SESUAI PERAN PENGGUNA
-// ==========================================
-
+// Menjaga akses dashboard berdasarkan role
 jagaHalaman(
   ["siswa", "pembimbing", "admin"],
   function (profil) {
-
     const sapaan = ambil("sapa");
 
     if (sapaan) {
@@ -295,11 +235,7 @@ jagaHalaman(
   }
 );
 
-
-// ==========================================
-// 11. TOMBOL KELUAR
-// ==========================================
-
+// Tombol keluar
 const tombolKeluar = ambil("tombol-keluar");
 
 if (tombolKeluar) {
